@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AdminRouteImport } from './routes/admin'
 import { Route as SobreRouteImport } from './routes/sobre'
 import { Route as AlumnoIndexRouteImport } from './routes/alumno.index'
 import { Route as AlumnoLeccionRouteImport } from './routes/alumno.leccion'
@@ -19,6 +20,11 @@ import { Route as CursosSlugRouteImport } from './routes/cursos.$slug'
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminRoute = AdminRouteImport.update({
+  id: '/admin',
+  path: '/admin',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SobreRoute = SobreRouteImport.update({
@@ -49,6 +55,7 @@ const CursosSlugRoute = CursosSlugRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/admin': typeof AdminRoute
   '/sobre': typeof SobreRoute
   '/alumno/leccion': typeof AlumnoLeccionRoute
   '/cursos/$slug': typeof CursosSlugRoute
@@ -57,6 +64,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/admin': typeof AdminRoute
   '/sobre': typeof SobreRoute
   '/alumno/leccion': typeof AlumnoLeccionRoute
   '/cursos/$slug': typeof CursosSlugRoute
@@ -66,6 +74,7 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/admin': typeof AdminRoute
   '/sobre': typeof SobreRoute
   '/alumno/leccion': typeof AlumnoLeccionRoute
   '/cursos/$slug': typeof CursosSlugRoute
@@ -76,6 +85,7 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/admin'
     | '/sobre'
     | '/alumno/leccion'
     | '/cursos/$slug'
@@ -83,10 +93,17 @@ export interface FileRouteTypes {
     | '/cursos/'
   fileRoutesByTo: FileRoutesByTo
   to:
-    '/' | '/sobre' | '/alumno/leccion' | '/cursos/$slug' | '/alumno' | '/cursos'
+    | '/'
+    | '/admin'
+    | '/sobre'
+    | '/alumno/leccion'
+    | '/cursos/$slug'
+    | '/alumno'
+    | '/cursos'
   id:
     | '__root__'
     | '/'
+    | '/admin'
     | '/sobre'
     | '/alumno/leccion'
     | '/cursos/$slug'
@@ -96,6 +113,7 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AdminRoute: typeof AdminRoute
   SobreRoute: typeof SobreRoute
   AlumnoLeccionRoute: typeof AlumnoLeccionRoute
   CursosSlugRoute: typeof CursosSlugRoute
@@ -110,6 +128,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin': {
+      id: '/admin'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof AdminRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/sobre': {
@@ -152,6 +177,7 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AdminRoute: AdminRoute,
   SobreRoute: SobreRoute,
   AlumnoLeccionRoute: AlumnoLeccionRoute,
   CursosSlugRoute: CursosSlugRoute,
