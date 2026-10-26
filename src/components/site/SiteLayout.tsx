@@ -67,7 +67,7 @@ export function SiteFooter() {
             Academia online de diseño, ilustración y branding. Hecha en España, para gente creativa de cualquier lugar.
           </p>
         </div>
-        <FooterCol title="Aprender" links={[{ to: "/cursos", l: "Todos los cursos" }, { to: "/cursos/identidad-visual", l: "Curso destacado" }]} />
+        <FooterCol title="Aprender" links={[{ to: "/cursos", l: "Todos los cursos" }, { to: "/sobre", l: "Metodología" }]} />
         <FooterCol title="Academia" links={[{ to: "/sobre", l: "Sobre nosotras" }, { to: "/alumno", l: "Área de alumno (demo)" }]} />
         <FooterCol title="Equipo" links={[{ to: "/admin", l: "Panel de gestión (demo)" }]} />
       </div>
@@ -81,7 +81,7 @@ export function SiteFooter() {
   );
 }
 
-function FooterCol({ title, links }: { title: string; links: { to: string; l: string }[] }) {
+function FooterCol({ title, links }: { title: string; links: { to: "/cursos" | "/sobre" | "/alumno" | "/admin"; l: string }[] }) {
   return (
     <div className="space-y-3">
       <p className="eyebrow text-coral">{title}</p>
