@@ -31,4 +31,4 @@ export function useCompletadas() {
 }
 
 export const progresoDe = (set: Set<string>) =>
-  Math.round((set.size / leccionesTotales.length) * 100);
+  Math.ceil((set.size / leccionesTotales.length) * 100);
