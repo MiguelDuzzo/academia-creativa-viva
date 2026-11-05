@@ -6,6 +6,8 @@ import ilustracion from "@/assets/curso-ilustracion.jpg";
 export const Route = createFileRoute("/sobre")({
   head: () => ({
     meta: [
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
       { title: "Sobre la academia — Academia Creativa" },
       { name: "description", content: "Una academia online española de diseño, ilustración y branding con más de 2.400 alumnos." },
       { property: "og:title", content: "Sobre la academia — Academia Creativa" },
