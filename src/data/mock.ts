@@ -125,7 +125,7 @@ export const getLecciones = (curso: Curso) => curso.modulos.flatMap((m, mi) =>
 
 // Compatibilidad: sin parámetro se conserva el curso de la antigua ruta.
 export const validarCursoLeccion = (search: Record<string, unknown>) => ({
-  curso: typeof search.curso === "string" && search.curso.trim() ? search.curso : "identidad-visual",
+  curso: typeof search["curso"] === "string" && search["curso"].trim() ? search["curso"] : "identidad-visual",
 });
 
 export const faqs = [
