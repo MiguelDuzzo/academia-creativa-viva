@@ -5,9 +5,12 @@ import packaging from "@/assets/curso-packaging.jpg";
 import herramientas from "@/assets/curso-herramientas.jpg";
 import acuarela from "@/assets/curso-acuarela.jpg";
 
+import { contenidos, type ContenidoCurso } from "./course-curricula";
+
 export type Categoria = "Diseño" | "Ilustración" | "Branding" | "Herramientas";
 
-export interface Curso {
+export interface Curso extends ContenidoCurso {
+  id: string;
   slug: string;
   titulo: string;
   categoria: Categoria;
@@ -21,7 +24,9 @@ export interface Curso {
   matriculados: number;
 }
 
-export const cursos: Curso[] = [
+type CursoBase = Omit<Curso, keyof ContenidoCurso | "id" | "lecciones">;
+
+const cursosBase: CursoBase[] = [
   {
     slug: "identidad-visual",
     titulo: "Diseña una identidad visual con personalidad",
@@ -31,8 +36,7 @@ export const cursos: Curso[] = [
     precio: 189,
     imagen: identidad,
     nivel: "Intermedio",
-    duracion: "14 h · 32 lecciones",
-    lecciones: 32,
+    duracion: "14 h",
     estado: "Publicado",
     matriculados: 412,
   },
@@ -45,8 +49,7 @@ export const cursos: Curso[] = [
     precio: 149,
     imagen: ilustracion,
     nivel: "Iniciación",
-    duracion: "10 h · 24 lecciones",
-    lecciones: 24,
+    duracion: "10 h",
     estado: "Publicado",
     matriculados: 538,
   },
@@ -59,8 +62,7 @@ export const cursos: Curso[] = [
     precio: 129,
     imagen: tipografia,
     nivel: "Intermedio",
-    duracion: "8 h · 20 lecciones",
-    lecciones: 20,
+    duracion: "8 h",
     estado: "Publicado",
     matriculados: 296,
   },
@@ -73,8 +75,7 @@ export const cursos: Curso[] = [
     precio: 169,
     imagen: packaging,
     nivel: "Intermedio",
-    duracion: "11 h · 26 lecciones",
-    lecciones: 26,
+    duracion: "11 h",
     estado: "Publicado",
     matriculados: 187,
   },
@@ -87,8 +88,7 @@ export const cursos: Curso[] = [
     precio: 89,
     imagen: herramientas,
     nivel: "Iniciación",
-    duracion: "6 h · 18 lecciones",
-    lecciones: 18,
+    duracion: "6 h",
     estado: "Publicado",
     matriculados: 641,
   },
@@ -101,51 +101,32 @@ export const cursos: Curso[] = [
     precio: 119,
     imagen: acuarela,
     nivel: "Todos los niveles",
-    duracion: "9 h · 22 lecciones",
-    lecciones: 22,
+    duracion: "9 h",
     estado: "Borrador",
     matriculados: 0,
   },
 ];
 
-export const getCurso = (slug: string) => cursos.find((c) => c.slug === slug);
+// Los totales se derivan siempre del temario, nunca de cifras independientes.
+export const cursos: Curso[] = cursosBase.map((base) => {
+  const contenido = contenidos[base.slug];
+  if (!contenido) throw new Error(`Falta contenido para el curso ${base.slug}`);
+  const lecciones = contenido.modulos.reduce((total, modulo) => total + modulo.lecciones.length, 0);
+  return { ...base, ...contenido, id: `curso-${base.slug}`, lecciones, duracion: `${base.duracion} · ${lecciones} lecciones` };
+});
 
-export const temario = [
-  {
-    modulo: "Módulo 1 · Investigación y concepto",
-    lecciones: [
-      "Bienvenida y cómo aprovechar el curso",
-      "Briefing: escuchar antes de dibujar",
-      "Moodboards con intención",
-      "Definir la personalidad de marca",
-    ],
-  },
-  {
-    modulo: "Módulo 2 · Símbolo y logotipo",
-    lecciones: [
-      "Bocetos rápidos y exploración",
-      "Construcción geométrica del símbolo",
-      "Elegir y ajustar la tipografía",
-      "Versiones y reducciones",
-    ],
-  },
-  {
-    modulo: "Módulo 3 · Sistema visual",
-    lecciones: [
-      "Paleta cromática con criterio",
-      "Patrones y recursos gráficos",
-      "Aplicaciones: papelería y digital",
-    ],
-  },
-  {
-    modulo: "Módulo 4 · Manual y presentación",
-    lecciones: [
-      "Estructura del manual de marca",
-      "Presentar la identidad al cliente",
-      "Proyecto final y portfolio",
-    ],
-  },
-];
+export const cursosPublicados = cursos.filter((curso) => curso.estado === "Publicado");
+export const getCurso = (slug: string) => cursos.find((c) => c.slug === slug);
+export const getRelacionados = (slug: string) => cursosPublicados.filter((c) => c.slug !== slug).slice(0, 3);
+
+export const getLecciones = (curso: Curso) => curso.modulos.flatMap((m, mi) =>
+  m.lecciones.map((titulo, li) => ({ id: `${curso.id}:${mi}-${li}`, titulo, modulo: mi })),
+);
+
+// Compatibilidad: sin parámetro se conserva el curso de la antigua ruta.
+export const validarCursoLeccion = (search: Record<string, unknown>) => ({
+  curso: typeof search.curso === "string" && search.curso.trim() ? search.curso : "identidad-visual",
+});
 
 export const faqs = [
   {
