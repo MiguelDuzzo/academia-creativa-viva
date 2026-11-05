@@ -7,7 +7,7 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator } from "@/components/ui/breadcrumb";
 import { SiteShell } from "@/components/site/SiteLayout";
 import { CourseCard, DemoTag, Pill } from "@/components/site/Brand";
-import { cursos, faqs, formatEuro, getCurso, temario } from "@/data/mock";
+import { faqs, formatEuro, getCurso, getRelacionados } from "@/data/mock";
 
 export const Route = createFileRoute("/cursos/$slug")({
   loader: ({ params }) => {
@@ -18,24 +18,15 @@ export const Route = createFileRoute("/cursos/$slug")({
   head: ({ loaderData }) => {
     const t = loaderData ? `${loaderData.curso.titulo} — Academia Creativa` : "Curso — Academia Creativa";
     const d = loaderData?.curso.descripcion ?? "Ficha del curso";
-    return { meta: [{ title: t }, { name: "description", content: d }, { property: "og:title", content: t }, { property: "og:description", content: d }] };
+    return { meta: [{ title: t }, { name: "description", content: d }, { property: "og:title", content: t }, { property: "og:description", content: d }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }] };
   },
   component: Detalle,
 });
 
-const aprenderas = [
-  "Investigar y traducir un briefing en concepto",
-  "Construir un símbolo y logotipo con criterio",
-  "Definir paleta, tipografía y recursos gráficos",
-  "Aplicar la identidad en soportes reales",
-  "Montar un manual de marca claro",
-  "Presentar tu propuesta con seguridad",
-];
-
 function Detalle() {
   const { curso } = Route.useLoaderData();
   const [open, setOpen] = useState(false);
-  const relacionados = cursos.filter((c) => c.slug !== curso.slug).slice(0, 3);
+  const relacionados = getRelacionados(curso.slug);
 
   return (
     <SiteShell>
@@ -82,7 +73,7 @@ function Detalle() {
           <section>
             <h2 className="mb-6 text-3xl font-light">Qué aprenderás</h2>
             <ul className="grid gap-3 sm:grid-cols-2">
-              {aprenderas.map((a) => (
+              {curso.objetivos.map((a) => (
                 <li key={a} className="flex gap-3 rounded-2xl bg-lavender/50 p-4 text-sm">
                   <Check className="mt-0.5 h-4 w-4 shrink-0 text-coral" /> {a}
                 </li>
@@ -91,20 +82,20 @@ function Detalle() {
           </section>
 
           <section className="card-ed flex flex-col gap-6 p-6 sm:flex-row sm:items-center">
-            <div className="flex h-20 w-20 shrink-0 items-center justify-center rounded-full bg-coral font-display text-3xl italic">IR</div>
+            <div className="flex h-20 w-20 shrink-0 items-center justify-center rounded-full bg-coral font-display text-3xl italic">{curso.docente.iniciales}</div>
             <div className="space-y-1">
               <div className="flex flex-wrap items-center gap-2">
-                <h3 className="text-2xl">Irene Robles</h3>
-                <DemoTag>Profesora de ejemplo</DemoTag>
+                <h3 className="text-2xl">{curso.docente.nombre}</h3>
+                <DemoTag>Docente de ejemplo</DemoTag>
               </div>
-              <p className="text-sm text-muted-foreground">Diseñadora de identidad con 12 años de experiencia en estudios independientes. Perfil ficticio para el prototipo.</p>
+              <p className="text-sm text-muted-foreground">{curso.docente.bio}</p>
             </div>
           </section>
 
           <section>
             <h2 className="mb-6 text-3xl font-light">Temario</h2>
             <Accordion type="single" collapsible defaultValue="m0" className="card-ed px-6">
-              {temario.map((m, i) => (
+              {curso.modulos.map((m, i) => (
                 <AccordionItem key={m.modulo} value={`m${i}`}>
                   <AccordionTrigger className="font-display text-lg hover:no-underline">{m.modulo}</AccordionTrigger>
                   <AccordionContent>
@@ -128,7 +119,7 @@ function Detalle() {
               {faqs.map((f, i) => (
                 <AccordionItem key={f.q} value={`f${i}`}>
                   <AccordionTrigger className="text-base">{f.q}</AccordionTrigger>
-                  <AccordionContent className="text-muted-foreground">{f.a}</AccordionContent>
+                  <AccordionContent className="text-muted-foreground">{i === 0 ? curso.requisitos : f.a}</AccordionContent>
                 </AccordionItem>
               ))}
             </Accordion>

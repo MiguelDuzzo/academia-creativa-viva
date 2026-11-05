@@ -14,6 +14,8 @@ import { cn } from "@/lib/utils";
 export const Route = createFileRoute("/admin")({
   head: () => ({
     meta: [
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
       { title: "Panel de gestión — Academia Creativa (demo)" },
       { name: "description", content: "Panel administrativo de demostración: alumnos, cursos, compras y permisos." },
       { property: "og:title", content: "Panel de gestión — Academia Creativa" },

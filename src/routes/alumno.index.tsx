@@ -4,13 +4,15 @@ import { toast } from "sonner";
 import { ArrowRight, BookOpen, CheckCircle2, LogOut, PlayCircle, User, Layers } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Logo, DemoTag, Pill, ProgressBar } from "@/components/site/Brand";
-import { getCurso } from "@/data/mock";
-import { leccionesTotales, progresoDe, useCompletadas } from "@/lib/demo-store";
+import { getCurso, getLecciones } from "@/data/mock";
+import { progresoDe, useCompletadas } from "@/lib/demo-store";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/alumno/")({
   head: () => ({
     meta: [
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
       { title: "Mi aprendizaje — Academia Creativa (demo)" },
       { name: "description", content: "Panel de alumno de demostración: progreso, cursos y lecciones." },
       { property: "og:title", content: "Mi aprendizaje — Academia Creativa" },
@@ -26,15 +28,16 @@ function Alumno() {
   const [vista, setVista] = useState<Vista>("aprendizaje");
   const navigate = useNavigate();
   const completadas = useCompletadas();
-  const progreso = progresoDe(completadas);
-  const siguiente = leccionesTotales.find((l) => !completadas.has(l.id)) ?? leccionesTotales[leccionesTotales.length - 1];
-
-  const misCursos = [
-    { curso: getCurso("identidad-visual")!, progreso },
-    { curso: getCurso("ilustracion-personajes")!, progreso: 100 },
-    { curso: getCurso("vectores-sin-miedo")!, progreso: 22 },
-  ];
+  const misCursos = ["identidad-visual", "ilustracion-personajes", "vectores-sin-miedo"].flatMap((slug) => {
+    const curso = getCurso(slug);
+    return curso ? [{ curso, progreso: progresoDe(completadas, curso) }] : [];
+  });
+  const destacado = misCursos.find((c) => c.progreso < 100) ?? misCursos[0];
+  const progreso = destacado?.progreso ?? 0;
+  const lecciones = destacado ? getLecciones(destacado.curso) : [];
+  const siguiente = lecciones.find((l) => !completadas.has(l.id)) ?? lecciones[0];
   const completados = misCursos.filter((c) => c.progreso === 100).length;
+  const enProgreso = misCursos.filter((c) => c.progreso > 0 && c.progreso < 100).length;
 
   const menu = [
     { id: "aprendizaje" as const, label: "Mi aprendizaje", icon: Layers },
@@ -78,7 +81,7 @@ function Alumno() {
             </section>
 
             <section className="grid gap-4 sm:grid-cols-3">
-              {[["3", "cursos adquiridos", "bg-card"], ["2", "en progreso", "bg-lavender"], [String(completados), "completado", "bg-coral/25"]].map(([n, l, bg]) => (
+              {[[String(misCursos.length), "cursos adquiridos", "bg-card"], [String(enProgreso), "en progreso", "bg-lavender"], [String(completados), "completado", "bg-coral/25"]].map(([n, l, bg]) => (
                 <div key={l} className={cn("rounded-3xl border p-6", bg)}>
                   <p className="font-display text-5xl">{n}</p>
                   <p className="text-sm text-muted-foreground">{l}</p>
@@ -86,21 +89,21 @@ function Alumno() {
               ))}
             </section>
 
-            <section className="grid overflow-hidden rounded-[2rem] border-2 border-primary bg-primary text-primary-foreground md:grid-cols-[1fr_1.1fr]">
-              <img src={misCursos[0].curso.imagen} alt="" className="h-56 w-full object-cover md:h-full" />
+            {destacado && siguiente && <section className="grid overflow-hidden rounded-[2rem] border-2 border-primary bg-primary text-primary-foreground md:grid-cols-[1fr_1.1fr]">
+              <img src={destacado.curso.imagen} alt="" className="h-56 w-full object-cover md:h-full" />
               <div className="space-y-5 p-8 md:p-10">
                 <p className="eyebrow text-coral">Continuar aprendiendo</p>
-                <h2 className="text-3xl font-light">{misCursos[0].curso.titulo}</h2>
+                <h2 className="text-3xl font-light">{destacado.curso.titulo}</h2>
                 <div className="space-y-2">
                   <div className="flex justify-between text-sm"><span>Progreso del curso</span><span className="font-semibold">{progreso} %</span></div>
                   <ProgressBar value={progreso} className="bg-primary-foreground/15" />
                 </div>
                 <p className="text-sm text-primary-foreground/70">Siguiente lección: <span className="text-primary-foreground">{siguiente.titulo}</span></p>
                 <Button variant="coral" size="lg" asChild>
-                  <Link to="/alumno/leccion"><PlayCircle /> Continuar lección</Link>
+                  <Link to="/alumno/leccion" search={{ curso: destacado.curso.slug }}><PlayCircle /> Continuar lección</Link>
                 </Button>
               </div>
-            </section>
+            </section>}
           </>
         )}
 
@@ -117,7 +120,7 @@ function Alumno() {
                     <ProgressBar value={p} />
                     <div className="flex items-center justify-between text-sm">
                       <span className="text-muted-foreground">{p === 100 ? <span className="inline-flex items-center gap-1 text-success"><CheckCircle2 className="h-4 w-4" /> Completado</span> : `${p} % completado`}</span>
-                      <Link to="/alumno/leccion" className="inline-flex items-center gap-1 font-semibold hover:underline">{p === 100 ? "Repasar" : "Continuar"} <ArrowRight className="h-4 w-4" /></Link>
+                      <Link to="/alumno/leccion" search={{ curso: curso.slug }} className="inline-flex items-center gap-1 font-semibold hover:underline">{p === 100 ? "Repasar" : "Continuar"} <ArrowRight className="h-4 w-4" /></Link>
                     </div>
                   </div>
                 </article>

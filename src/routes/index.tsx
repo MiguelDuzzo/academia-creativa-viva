@@ -3,12 +3,14 @@ import { ArrowRight, Clock, Hand, Laptop, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { SiteShell } from "@/components/site/SiteLayout";
 import { CourseCard } from "@/components/site/Brand";
-import { cursos } from "@/data/mock";
+import { cursosPublicados } from "@/data/mock";
 import hero from "@/assets/hero-estudio.jpg";
 
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
       { title: "Academia Creativa — Tu próxima gran idea empieza aquí" },
       { name: "description", content: "Aprende diseño, ilustración y branding con cursos online prácticos, a tu ritmo y con profesionales." },
       { property: "og:title", content: "Academia Creativa — Tu próxima gran idea empieza aquí" },
@@ -49,7 +51,7 @@ function Index() {
             </Button>
           </div>
           <dl className="flex gap-10 border-t pt-6">
-            {[["+2.400", "alumnos"], ["12", "cursos"], ["4,9/5", "valoración media*"]].map(([n, l]) => (
+            {[["+2.400", "alumnos"], ["12", "cursos en la academia"], ["4,9/5", "valoración media*"]].map(([n, l]) => (
               <div key={l}>
                 <dt className="font-display text-3xl">{n}</dt>
                 <dd className="text-xs text-muted-foreground">{l}</dd>
@@ -71,15 +73,15 @@ function Index() {
         <div className="container-ed">
           <div className="mb-12 flex flex-col justify-between gap-4 md:flex-row md:items-end">
             <div>
-              <p className="eyebrow mb-3 text-coral">Catálogo</p>
+              <p className="eyebrow mb-3 text-coral">Catálogo · {cursosPublicados.length} cursos de ejemplo publicados</p>
               <h2 className="text-4xl font-light md:text-5xl">Cursos para <em>mirar distinto</em></h2>
             </div>
             <Link to="/cursos" className="inline-flex items-center gap-2 text-sm font-semibold underline-offset-4 hover:underline">
-              Ver los 12 cursos <ArrowRight className="h-4 w-4" />
+              Ver cursos de ejemplo <ArrowRight className="h-4 w-4" />
             </Link>
           </div>
           <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {cursos.map((c, i) => <CourseCard key={c.slug} curso={c} index={i} />)}
+            {cursosPublicados.map((c, i) => <CourseCard key={c.slug} curso={c} index={i} />)}
           </div>
         </div>
       </section>

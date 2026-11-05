@@ -1,31 +1,45 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { useState } from "react";
 import { toast } from "sonner";
 import { ArrowLeft, Check, ChevronLeft, ChevronRight, Download, FileText, Play, Menu } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { DemoTag, ProgressBar } from "@/components/site/Brand";
-import { getCurso, temario } from "@/data/mock";
-import { leccionesTotales, progresoDe, toggleLeccion, useCompletadas } from "@/lib/demo-store";
+import { getCurso, getLecciones, validarCursoLeccion, type Curso } from "@/data/mock";
+import { progresoDe, toggleLeccion, useCompletadas } from "@/lib/demo-store";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/alumno/leccion")({
-  head: () => ({
-    meta: [
-      { title: "Lección — Identidad visual · Academia Creativa (demo)" },
-      { name: "description", content: "Experiencia de lección de demostración con temario, vídeo y materiales." },
-      { property: "og:title", content: "Lección — Academia Creativa" },
-      { property: "og:description", content: "Experiencia de lección de demostración." },
-    ],
-  }),
-  component: Leccion,
+  validateSearch: validarCursoLeccion,
+  loaderDeps: ({ search }) => ({ curso: search.curso }),
+  loader: ({ deps }) => {
+    const curso = getCurso(deps.curso);
+    if (!curso) throw notFound();
+    return { curso };
+  },
+  head: ({ loaderData }) => {
+    const title = `Lección — ${loaderData?.curso.titulo ?? "Curso no encontrado"} · Academia Creativa (demo)`;
+    const description = loaderData?.curso.descripcion ?? "Experiencia de aprendizaje ficticia.";
+    return { meta: [
+      { title }, { name: "description", content: description },
+      { property: "og:title", content: title }, { property: "og:description", content: description },
+      { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" },
+    ] };
+  },
+  component: LeccionRoute,
 });
 
-function Temario({ actual, onSelect }: { actual: string; onSelect: (id: string) => void }) {
+function LeccionRoute() {
+  const { curso } = Route.useLoaderData();
+  return <Leccion key={curso.id} curso={curso} />;
+}
+
+function Temario({ curso, actual, onSelect }: { curso: Curso; actual: string; onSelect: (id: string) => void }) {
+  const leccionesTotales = getLecciones(curso);
   const completadas = useCompletadas();
   return (
     <div className="space-y-6">
-      {temario.map((m, mi) => (
+      {curso.modulos.map((m, mi) => (
         <div key={m.modulo}>
           <p className="eyebrow mb-2 text-sidebar-foreground/60">{m.modulo}</p>
           <ul className="space-y-1">
@@ -46,15 +60,18 @@ function Temario({ actual, onSelect }: { actual: string; onSelect: (id: string) 
   );
 }
 
-function Leccion() {
+function Leccion({ curso }: { curso: Curso }) {
+  const leccionesTotales = getLecciones(curso);
   const completadas = useCompletadas();
-  const [actual, setActual] = useState(() => (leccionesTotales.find((l) => !completadas.has(l.id)) ?? leccionesTotales[0]).id);
+  const [actual, setActual] = useState(() => (leccionesTotales.find((l) => !completadas.has(l.id)) ?? leccionesTotales[0])?.id ?? "");
   const [menu, setMenu] = useState(false);
   const idx = leccionesTotales.findIndex((l) => l.id === actual);
   const leccion = leccionesTotales[idx];
   const hecha = completadas.has(actual);
-  const progreso = progresoDe(completadas);
-  const curso = getCurso("identidad-visual")!;
+  const progreso = progresoDe(completadas, curso);
+  const anterior = leccionesTotales[idx - 1];
+  const siguiente = leccionesTotales[idx + 1];
+  if (!leccion) return <Link to="/alumno">Volver al panel</Link>;
 
   const marcar = () => {
     toggleLeccion(actual);
@@ -68,13 +85,13 @@ function Leccion() {
         <Link to="/alumno" className="mb-8 inline-flex items-center gap-2 text-sm text-sidebar-foreground/70 hover:text-sidebar-foreground"><ArrowLeft className="h-4 w-4" /> Volver al panel</Link>
         <p className="font-display mb-4 text-xl leading-snug">{curso.titulo}</p>
         <div className="mb-8 space-y-2"><ProgressBar value={progreso} className="bg-sidebar-accent" /><p className="text-xs text-sidebar-foreground/60">{progreso} % completado</p></div>
-        <Temario actual={actual} onSelect={select} />
+        <Temario curso={curso} actual={actual} onSelect={select} />
       </aside>
 
       <Sheet open={menu} onOpenChange={setMenu}>
         <SheetContent side="left" className="w-80 overflow-y-auto border-0 bg-sidebar text-sidebar-foreground">
           <SheetHeader><SheetTitle className="font-display text-sidebar-foreground">Temario</SheetTitle></SheetHeader>
-          <div className="px-4 pb-8"><Temario actual={actual} onSelect={select} /></div>
+          <div className="px-4 pb-8"><Temario curso={curso} actual={actual} onSelect={select} /></div>
         </SheetContent>
       </Sheet>
 
@@ -83,7 +100,7 @@ function Leccion() {
           <div className="flex items-center gap-3">
             <Button variant="ghost" size="icon" className="lg:hidden" onClick={() => setMenu(true)} aria-label="Abrir temario"><Menu /></Button>
             <Link to="/alumno" className="inline-flex items-center gap-2 text-sm font-medium lg:hidden"><ArrowLeft className="h-4 w-4" /> Panel</Link>
-            <p className="hidden text-sm text-muted-foreground lg:block">{temario[leccion.modulo].modulo}</p>
+            <p className="hidden text-sm text-muted-foreground lg:block">{curso.modulos[leccion.modulo]?.modulo}</p>
           </div>
           <DemoTag>Vídeo de muestra</DemoTag>
         </header>
@@ -116,7 +133,7 @@ function Leccion() {
           <section>
             <h2 className="mb-4 text-xl">Materiales de la lección</h2>
             <ul className="grid gap-3 sm:grid-cols-2">
-              {["Plantilla de briefing.pdf", "Retícula de construcción.ai", "Lecturas recomendadas.pdf", "Ejercicio práctico.pdf"].map((f) => (
+              {curso.materiales.map((f) => (
                 <li key={f}>
                   <button onClick={() => toast("Descarga simulada", { description: f })} className="card-ed flex w-full items-center gap-3 p-4 text-left text-sm transition-colors hover:border-primary">
                     <FileText className="h-5 w-5 text-coral" /><span className="flex-1">{f}</span><Download className="h-4 w-4 text-muted-foreground" />
@@ -127,9 +144,9 @@ function Leccion() {
           </section>
 
           <div className="flex justify-between border-t pt-6">
-            <Button variant="outline" disabled={idx === 0} onClick={() => setActual(leccionesTotales[idx - 1].id)}><ChevronLeft /> Anterior</Button>
-            {idx < leccionesTotales.length - 1 ? (
-              <Button onClick={() => setActual(leccionesTotales[idx + 1].id)}>Siguiente <ChevronRight /></Button>
+            <Button variant="outline" disabled={!anterior} onClick={() => { if (anterior) setActual(anterior.id); }}><ChevronLeft /> Anterior</Button>
+            {siguiente ? (
+              <Button onClick={() => setActual(siguiente.id)}>Siguiente <ChevronRight /></Button>
             ) : (
               <Button asChild><Link to="/alumno">Volver al panel</Link></Button>
             )}
