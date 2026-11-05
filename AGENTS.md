@@ -14,3 +14,8 @@
 - Use the `curso` search parameter on the existing lesson route, defaulting to the legacy course when omitted; this preserves existing URLs without adding duplicate routes.
 - Scope in-memory completion IDs to their course and use the shared progress calculation; this prevents completion leaking between courses.
 - Public lists and recommendations use `cursosPublicados`; administration retains the full mock collection so drafts remain inspectable.
+
+## Demo access architecture
+- Login and registration share `DemoAccessForm` and Zod validation; this keeps accessible feedback consistent without real authentication.
+- Demo access retains only a display name in a browser-updated in-memory store with a null SSR snapshot; credentials never enter storage or network calls.
+- Access routes carry only a validated course slug in search parameters; this preserves the originating course without arbitrary redirect destinations or route protection.

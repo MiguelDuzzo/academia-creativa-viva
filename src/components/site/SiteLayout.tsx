@@ -1,4 +1,4 @@
-import { Link } from "@tanstack/react-router";
+import { Link, useRouterState } from "@tanstack/react-router";
 import { useState } from "react";
 import { Menu, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -12,6 +12,9 @@ const nav = [
 
 export function SiteHeader() {
   const [open, setOpen] = useState(false);
+  const pathname = useRouterState({ select: (state) => state.location.pathname });
+  const slug = pathname.startsWith("/cursos/") ? pathname.split("/")[2] : undefined;
+  const accesoSearch = slug ? { curso: slug } : {};
   return (
     <header className="sticky top-0 z-40 border-b bg-background/85 backdrop-blur-md">
       <div className="container-ed flex h-18 items-center justify-between py-4">
@@ -30,7 +33,7 @@ export function SiteHeader() {
         </nav>
         <div className="hidden items-center gap-2 md:flex">
           <Button variant="ghost" asChild>
-            <Link to="/alumno">Iniciar sesión demo</Link>
+            <Link to="/login" search={accesoSearch}>Iniciar sesión demo</Link>
           </Button>
           <Button asChild>
             <Link to="/cursos">Explorar cursos</Link>
@@ -48,7 +51,7 @@ export function SiteHeader() {
             </Link>
           ))}
           <div className="mt-4 grid grid-cols-2 gap-2">
-            <Button variant="outline" asChild><Link to="/alumno">Sesión demo</Link></Button>
+            <Button variant="outline" asChild><Link to="/login" search={accesoSearch} onClick={() => setOpen(false)}>Sesión demo</Link></Button>
             <Button asChild><Link to="/cursos">Explorar</Link></Button>
           </div>
         </div>
