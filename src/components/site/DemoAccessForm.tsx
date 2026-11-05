@@ -11,7 +11,7 @@ import { SiteShell } from "./SiteLayout";
 import { getCurso } from "@/data/mock";
 import { establecerNombreDemo, loginSchema, registroSchema } from "@/lib/demo-access";
 
-export function DemoAccessForm({ registro = false, curso }: { registro?: boolean; curso?: string }) {
+export function DemoAccessForm({ registro = false, curso }: { registro?: boolean; curso?: string | undefined }) {
   const navigate = useNavigate();
   const formRef = useRef<HTMLFormElement>(null);
   const [errores, setErrores] = useState<Record<string, string>>({});
