@@ -7,6 +7,7 @@ import { Logo, DemoTag, Pill, ProgressBar } from "@/components/site/Brand";
 import { getCurso, getLecciones } from "@/data/mock";
 import { progresoDe, useCompletadas } from "@/lib/demo-store";
 import { cn } from "@/lib/utils";
+import { establecerNombreDemo, useNombreDemo } from "@/lib/demo-access";
 
 export const Route = createFileRoute("/alumno/")({
   head: () => ({
@@ -25,6 +26,7 @@ export const Route = createFileRoute("/alumno/")({
 type Vista = "aprendizaje" | "cursos" | "perfil";
 
 function Alumno() {
+  const nombreDemo = useNombreDemo();
   const [vista, setVista] = useState<Vista>("aprendizaje");
   const navigate = useNavigate();
   const completadas = useCompletadas();
@@ -46,6 +48,7 @@ function Alumno() {
   ];
 
   const logout = () => {
+    establecerNombreDemo(null);
     toast("Sesión demo cerrada", { description: "No había ninguna sesión real. ¡Hasta pronto, Elena!" });
     navigate({ to: "/" });
   };
@@ -77,7 +80,7 @@ function Alumno() {
           <>
             <section className="animate-rise">
               <p className="eyebrow mb-2 text-coral">Lunes, 26 de octubre</p>
-              <h1 className="text-4xl font-light md:text-6xl">Hola, <em>Elena</em>. Sigamos creando.</h1>
+              <h1 className="text-4xl font-light md:text-6xl break-words">Hola, <em>{nombreDemo ?? "Elena"}</em>. Sigamos creando.</h1>
             </section>
 
             <section className="grid gap-4 sm:grid-cols-3">
