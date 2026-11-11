@@ -189,3 +189,13 @@
 @utility animate-rise {
   animation: rise 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
