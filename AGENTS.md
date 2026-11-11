@@ -19,3 +19,5 @@
 - Login and registration share `DemoAccessForm` and Zod validation; this keeps accessible feedback consistent without real authentication.
 - Demo access retains only a display name in a browser-updated in-memory store with a null SSR snapshot; credentials never enter storage or network calls.
 - Access routes carry only a validated course slug in search parameters; this preserves the originating course without arbitrary redirect destinations or route protection.
+- All student identity surfaces read the shared demo display name and use the same demo fallback; this avoids contradictory identities without retaining credentials.
+- Demo enrolments use published course IDs in a deduplicated in-memory store with a stable seeded SSR snapshot; the student dashboard derives its courses and metrics from these IDs and shared completion state.

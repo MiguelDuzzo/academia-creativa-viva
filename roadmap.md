@@ -6,8 +6,14 @@
 - Fuera de alcance: registro, login, sesión, backend, pagos y rediseño.
 
 # Prompt 03 — Acceso de demostración
-- [ ] Crear login y registro con validación accesible y visibilidad de contraseña.
-- [ ] Conectar cabecera y conservar origen de curso entre formularios.
-- [ ] Confirmación demo y nombre en memoria, sin almacenar contraseñas.
-- [ ] Verificar formularios, rutas anteriores, móvil y pruebas.
+- [x] Crear login y registro con validación accesible y visibilidad de contraseña.
+- [x] Conectar cabecera y conservar origen de curso entre formularios.
+- [x] Confirmación demo y nombre en memoria, sin almacenar contraseñas.
+- [x] Verificar formularios, rutas anteriores, móvil y pruebas.
 - Fuera de alcance: autenticación real, protección de rutas, integración de compra o progreso.
+
+# Prompt 04 — Coherencia del panel
+- [x] Unificar identidad de registro/login y cierre hacia login.
+- [x] Incorporar matrícula simulada por identificador al panel, sin duplicados.
+- [x] Verificar progreso independiente, recorrido completo, móvil y pruebas (34 pruebas correctas; sin errores ni envíos de datos).
+- Fuera de alcance: persistencia, servicios externos y cambios de administración.

@@ -28,6 +28,15 @@ export function establecerNombreDemo(nombre: string | null) {
   nombreDemo = nombre?.trim().slice(0, 80) || null;
   listeners.forEach((listener) => listener());
 }
+export function obtenerNombreDemo() {
+  return nombreDemo;
+}
+export function iniciarAccesoDemo(nombre?: string) {
+  establecerNombreDemo(nombre ?? "Alumno de prueba");
+}
+export function cerrarAccesoDemo() {
+  establecerNombreDemo(null);
+}
 export function useNombreDemo() {
   return useSyncExternalStore(
     (listener) => { listeners.add(listener); return () => listeners.delete(listener); },
