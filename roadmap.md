@@ -21,6 +21,6 @@
 # Prompt 05 — QA final
 - [x] Auditar antes de modificar: 404 en inglés y movimiento reducido ignorado, reproducidos.
 - [x] Corregir únicamente los defectos de idioma y movimiento.
-- [ ] Verificar correcciones, recorrido, contraste, pruebas y compilación automática.
-- [ ] Entregar informe, texto del prompt, evidencias y guía Loom.
+- [x] Verificar correcciones, recorrido, contraste des erreurs/confirmaciones, 34 pruebas y compilación automática.
+- [x] Entregar informe, texto del prompt, evidencias y guía Loom.
 - Fuera de alcance: rediseño, nuevas funciones y publicación.
