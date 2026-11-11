@@ -17,3 +17,10 @@
 - [x] Incorporar matrícula simulada por identificador al panel, sin duplicados.
 - [x] Verificar progreso independiente, recorrido completo, móvil y pruebas (34 pruebas correctas; sin errores ni envíos de datos).
 - Fuera de alcance: persistencia, servicios externos y cambios de administración.
+
+# Prompt 05 — QA final
+- [x] Auditar antes de modificar: 404 en inglés y movimiento reducido ignorado, reproducidos.
+- [x] Corregir únicamente los defectos de idioma y movimiento.
+- [x] Verificar correcciones, recorrido, contraste des erreurs/confirmaciones, 34 pruebas y compilación automática.
+- [x] Entregar informe, texto del prompt, evidencias y guía Loom.
+- Fuera de alcance: rediseño, nuevas funciones y publicación.
