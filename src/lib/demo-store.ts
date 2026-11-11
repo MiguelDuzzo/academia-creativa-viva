@@ -1,6 +1,37 @@
 import { useSyncExternalStore } from "react";
 import { cursos, getLecciones, type Curso } from "@/data/mock";
 
+// Matrículas ficticias: solo identificadores, sin compras ni persistencia.
+const matriculasIniciales: readonly string[] = cursos
+  .filter((curso) => ["identidad-visual", "ilustracion-personajes", "vectores-sin-miedo"].includes(curso.slug))
+  .map((curso) => curso.id);
+let matriculas = matriculasIniciales;
+const listenersMatriculas = new Set<() => void>();
+
+export function obtenerMatriculasDemo() {
+  return matriculas;
+}
+
+export function matricularCursoDemo(id: string) {
+  const curso = cursos.find((curso) => curso.id === id && curso.estado === "Publicado");
+  if (!curso || matriculas.includes(id)) return false;
+  matriculas = [...matriculas, id];
+  listenersMatriculas.forEach((listener) => listener());
+  return true;
+}
+
+export function useMatriculasDemo() {
+  return useSyncExternalStore(
+    (listener) => { listenersMatriculas.add(listener); return () => listenersMatriculas.delete(listener); },
+    obtenerMatriculasDemo,
+    () => matriculasIniciales,
+  );
+}
+
+export function obtenerCompletadasDemo(): ReadonlySet<string> {
+  return snapshot;
+}
+
 // Estado de demostración en memoria. Cada lección pertenece a un único curso.
 const semillas: Record<string, number> = {
   "identidad-visual": 9,

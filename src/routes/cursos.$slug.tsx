@@ -1,5 +1,7 @@
-import { createFileRoute, Link, notFound } from "@tanstack/react-router";
+import { createFileRoute, Link, notFound, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
+import { toast } from "sonner";
+import { matricularCursoDemo } from "@/lib/demo-store";
 import { BarChart3, Check, Clock, PlayCircle, ShieldCheck, Infinity as InfinityIcon, Award } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
@@ -26,7 +28,17 @@ export const Route = createFileRoute("/cursos/$slug")({
 function Detalle() {
   const { curso } = Route.useLoaderData();
   const [open, setOpen] = useState(false);
+  const navigate = useNavigate();
   const relacionados = getRelacionados(curso.slug);
+
+  const confirmarMatricula = () => {
+    const nueva = matricularCursoDemo(curso.id);
+    setOpen(false);
+    toast.success(nueva ? "Matrícula de demostración confirmada" : "Este curso ya está en tu panel", {
+      description: `${curso.titulo}. No se ha realizado ningún pago.`,
+    });
+    navigate({ to: "/alumno" });
+  };
 
   return (
     <SiteShell>
@@ -155,7 +167,7 @@ function Detalle() {
             <DemoTag className="w-fit">Simulación</DemoTag>
             <DialogTitle className="font-display text-2xl font-normal">Compra de demostración: no se realizará ningún pago</DialogTitle>
             <DialogDescription>
-              Este prototipo no procesa pagos ni guarda datos. En el producto final, aquí se abriría una pasarela de pago segura.
+              La matrícula es ficticia y solo se conserva durante esta demostración. No se procesa ningún pago.
             </DialogDescription>
           </DialogHeader>
           <div className="flex items-center gap-4 rounded-2xl bg-muted p-4">
@@ -165,7 +177,7 @@ function Detalle() {
           </div>
           <DialogFooter className="gap-2 sm:gap-2">
             <Button variant="outline" onClick={() => setOpen(false)}>Volver al curso</Button>
-            <Button variant="coral" asChild><Link to="/alumno">Explorar panel alumno demo</Link></Button>
+            <Button variant="coral" onClick={confirmarMatricula}>Confirmar matrícula demo</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>

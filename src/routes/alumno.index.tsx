@@ -4,10 +4,10 @@ import { toast } from "sonner";
 import { ArrowRight, BookOpen, CheckCircle2, LogOut, PlayCircle, User, Layers } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Logo, DemoTag, Pill, ProgressBar } from "@/components/site/Brand";
-import { getCurso, getLecciones } from "@/data/mock";
-import { progresoDe, useCompletadas } from "@/lib/demo-store";
+import { cursos, getLecciones } from "@/data/mock";
+import { progresoDe, useCompletadas, useMatriculasDemo } from "@/lib/demo-store";
 import { cn } from "@/lib/utils";
-import { establecerNombreDemo, useNombreDemo } from "@/lib/demo-access";
+import { cerrarAccesoDemo, useNombreDemo } from "@/lib/demo-access";
 
 export const Route = createFileRoute("/alumno/")({
   head: () => ({
@@ -27,13 +27,14 @@ type Vista = "aprendizaje" | "cursos" | "perfil";
 
 function Alumno() {
   const nombreDemo = useNombreDemo();
+  const nombre = nombreDemo ?? "Alumno de prueba";
+  const iniciales = nombre.split(/\s+/).slice(0, 2).map((parte) => parte.charAt(0)).join("").toLocaleUpperCase("es-ES");
+  const matriculas = useMatriculasDemo();
   const [vista, setVista] = useState<Vista>("aprendizaje");
   const navigate = useNavigate();
   const completadas = useCompletadas();
-  const misCursos = ["identidad-visual", "ilustracion-personajes", "vectores-sin-miedo"].flatMap((slug) => {
-    const curso = getCurso(slug);
-    return curso ? [{ curso, progreso: progresoDe(completadas, curso) }] : [];
-  });
+  const misCursos = cursos.filter((curso) => matriculas.includes(curso.id))
+    .map((curso) => ({ curso, progreso: progresoDe(completadas, curso) }));
   const destacado = misCursos.find((c) => c.progreso < 100) ?? misCursos[0];
   const progreso = destacado?.progreso ?? 0;
   const lecciones = destacado ? getLecciones(destacado.curso) : [];
@@ -48,9 +49,9 @@ function Alumno() {
   ];
 
   const logout = () => {
-    establecerNombreDemo(null);
-    toast("Sesión demo cerrada", { description: "No había ninguna sesión real. ¡Hasta pronto, Elena!" });
-    navigate({ to: "/" });
+    cerrarAccesoDemo();
+    toast("Sesión demo cerrada", { description: "Se ha eliminado la identidad ficticia. No había ninguna sesión real." });
+    navigate({ to: "/login" });
   };
 
   return (
@@ -59,8 +60,8 @@ function Alumno() {
         <div className="container-ed flex flex-wrap items-center justify-between gap-4 py-4">
           <div className="flex items-center gap-3"><Logo /><DemoTag>Alumno demo</DemoTag></div>
           <div className="flex items-center gap-3">
-            <div className="hidden text-right sm:block"><p className="text-sm font-semibold">Elena Martínez</p><p className="text-xs text-muted-foreground">elena.martinez@ejemplo.es</p></div>
-            <div className="flex h-10 w-10 items-center justify-center rounded-full bg-lavender font-display italic">EM</div>
+            <div className="hidden max-w-xs text-right sm:block"><p className="break-words text-sm font-semibold">{nombre}</p><p className="text-xs text-muted-foreground">Identidad de demostración</p></div>
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-lavender font-display italic">{iniciales}</div>
           </div>
         </div>
         <nav className="container-ed flex gap-1 overflow-x-auto pb-0" aria-label="Área de alumno">
@@ -69,9 +70,9 @@ function Alumno() {
               <m.icon className="h-4 w-4" /> {m.label}
             </button>
           ))}
-          <button onClick={logout} className="ml-auto inline-flex shrink-0 items-center gap-2 px-4 py-3 text-sm text-muted-foreground hover:text-destructive">
+          <Button variant="ghost" onClick={logout} className="ml-auto h-auto shrink-0 px-4 py-3 text-sm text-muted-foreground hover:text-destructive">
             <LogOut className="h-4 w-4" /> Cerrar sesión
-          </button>
+          </Button>
         </nav>
       </header>
 
@@ -80,7 +81,7 @@ function Alumno() {
           <>
             <section className="animate-rise">
               <p className="eyebrow mb-2 text-coral">Lunes, 26 de octubre</p>
-              <h1 className="text-4xl font-light md:text-6xl break-words">Hola, <em>{nombreDemo ?? "Elena"}</em>. Sigamos creando.</h1>
+              <h1 className="text-4xl font-light md:text-6xl break-words">Hola, <em>{nombre}</em>. Sigamos creando.</h1>
             </section>
 
             <section className="grid gap-4 sm:grid-cols-3">
@@ -135,11 +136,11 @@ function Alumno() {
         {vista === "perfil" && (
           <section className="card-ed max-w-2xl space-y-6 p-8">
             <div className="flex items-center gap-4">
-              <div className="flex h-16 w-16 items-center justify-center rounded-full bg-lavender font-display text-2xl italic">EM</div>
-              <div><h1 className="text-3xl">Elena Martínez</h1><p className="text-sm text-muted-foreground">Alumna desde marzo de 2026 · Valencia</p></div>
+              <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-lavender font-display text-2xl italic">{iniciales}</div>
+              <div className="min-w-0"><h1 className="break-words text-3xl">{nombre}</h1><p className="text-sm text-muted-foreground">Identidad de demostración · Sin cuenta real</p></div>
             </div>
             <dl className="grid gap-4 sm:grid-cols-2 text-sm">
-              <div><dt className="text-muted-foreground">Email</dt><dd>elena.martinez@ejemplo.es</dd></div>
+              <div><dt className="text-muted-foreground">Cuenta</dt><dd>Acceso ficticio, sin email asociado</dd></div>
               <div><dt className="text-muted-foreground">Intereses</dt><dd>Branding, ilustración</dd></div>
             </dl>
             <Button variant="outline" onClick={() => toast.success("Perfil guardado (simulado)")}>Guardar cambios</Button>

@@ -9,7 +9,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { DemoTag } from "./Brand";
 import { SiteShell } from "./SiteLayout";
 import { getCurso } from "@/data/mock";
-import { establecerNombreDemo, loginSchema, registroSchema } from "@/lib/demo-access";
+import { iniciarAccesoDemo, loginSchema, registroSchema } from "@/lib/demo-access";
 
 export function DemoAccessForm({ registro = false, curso }: { registro?: boolean; curso?: string | undefined }) {
   const navigate = useNavigate();
@@ -39,13 +39,13 @@ export function DemoAccessForm({ registro = false, curso }: { registro?: boolean
       return;
     }
     // Extraer exclusivamente el nombre; las contraseñas nunca salen del formulario.
-    const nombre = registro && typeof datos["nombre"] === "string" ? datos["nombre"].trim() : null;
+    const nombre = registro && typeof datos["nombre"] === "string" ? datos["nombre"].trim() : undefined;
     form.reset();
     setErrores({});
     setEstado("enviando");
     await new Promise((resolve) => setTimeout(resolve, 350));
     if (!formRef.current?.isConnected) return;
-    establecerNombreDemo(nombre);
+    iniciarAccesoDemo(nombre);
     setEstado("confirmado");
     toast.success(registro ? "Registro de demostración completado" : "Acceso de demostración confirmado", {
       description: "No se ha creado ninguna cuenta real ni enviado datos.",
