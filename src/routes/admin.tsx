@@ -120,7 +120,10 @@ function Admin() {
         {/* Móvil: navegación horizontal */}
         <div className="flex items-center justify-between gap-2 bg-sidebar px-5 py-4 md:hidden">
           <Logo light />
-          <button onClick={() => setRol(rol === "laura" ? "sara" : "laura")} className="rounded-full bg-sidebar-accent px-3 py-1 text-xs font-semibold text-sidebar-foreground">Ver como: {esAdmin ? "Laura" : "Sara"}</button>
+          <div className="flex items-center gap-1">
+            <button onClick={() => setRol(rol === "laura" ? "sara" : "laura")} className="rounded-full bg-sidebar-accent px-3 py-1 text-xs font-semibold text-sidebar-foreground">Ver como: {esAdmin ? "Laura" : "Sara"}</button>
+            <Button variant="ghost" size="icon" onClick={logout} disabled={saliendo} aria-label="Cerrar sesión" className="text-sidebar-foreground/70 hover:bg-sidebar-accent hover:text-sidebar-foreground"><LogOut className="h-4 w-4" /></Button>
+          </div>
         </div>
         <nav className="flex gap-1 overflow-x-auto border-b px-4 md:hidden">
           {secciones.map((s) => (

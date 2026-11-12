@@ -81,8 +81,8 @@ function Alumno() {
               <m.icon className="h-4 w-4" /> {m.label}
             </button>
           ))}
-          <Button variant="ghost" onClick={logout} className="ml-auto h-auto shrink-0 px-4 py-3 text-sm text-muted-foreground hover:text-destructive">
-            <LogOut className="h-4 w-4" /> Cerrar sesión
+          <Button variant="ghost" onClick={logout} disabled={saliendo} className="ml-auto h-auto shrink-0 px-4 py-3 text-sm text-muted-foreground hover:text-destructive">
+            <LogOut className="h-4 w-4" /> {saliendo ? "Cerrando sesión…" : "Cerrar sesión"}
           </Button>
         </nav>
       </header>
