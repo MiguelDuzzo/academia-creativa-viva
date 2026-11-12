@@ -1,7 +1,7 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
-import { BookOpen, CreditCard, Eye, LayoutGrid, Pencil, Search, Settings, Users, ShieldCheck, ShieldOff, ArrowLeft, Inbox } from "lucide-react";
+import { BookOpen, CreditCard, Eye, LayoutGrid, Pencil, Search, Settings, Users, ShieldCheck, ShieldOff, ArrowLeft, Inbox, LogOut } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -10,6 +10,8 @@ import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "
 import { Logo, DemoTag, ProgressBar } from "@/components/site/Brand";
 import { alumnos as alumnosIniciales, compras, cursos, formatEuro, getCurso, type Alumno } from "@/data/mock";
 import { cn } from "@/lib/utils";
+import { useAuth } from "@/lib/auth";
+import { mensajeErrorAuth } from "@/lib/auth-helpers";
 
 export const Route = createFileRoute("/admin")({
   head: () => ({
@@ -47,8 +49,24 @@ function Admin() {
   const [q, setQ] = useState("");
   const [estado, setEstado] = useState("todos");
   const [selId, setSelId] = useState<string | null>(null);
+  const [saliendo, setSaliendo] = useState(false);
+  const { perfil, cerrarSesion } = useAuth();
+  const navigate = useNavigate();
   const sel = alumnos.find((a) => a.id === selId) ?? null;
   const esAdmin = rol === "laura";
+
+  const logout = async () => {
+    if (saliendo) return;
+    setSaliendo(true);
+    try {
+      await cerrarSesion();
+      toast.success("Sesión cerrada", { description: "Has salido de tu cuenta." });
+      await navigate({ to: "/login", replace: true });
+    } catch (error) {
+      toast.error(mensajeErrorAuth(error, "logout"));
+      setSaliendo(false);
+    }
+  };
 
   const filtrados = useMemo(
     () =>
@@ -90,7 +108,11 @@ function Admin() {
               <button key={r} onClick={() => setRol(r)} className={cn("rounded-full py-1.5 text-xs font-semibold capitalize transition-colors", rol === r ? "bg-sidebar-foreground text-sidebar" : "text-sidebar-foreground/70")}>{r}</button>
             ))}
           </div>
+          {perfil && <p className="break-words text-xs text-sidebar-foreground/70">Sesión: {perfil.full_name.trim() || perfil.email} · {perfil.role === "admin" ? "administración" : "alumno"}</p>}
           <Link to="/" className="inline-flex items-center gap-2 text-xs text-sidebar-foreground/60 hover:text-sidebar-foreground"><ArrowLeft className="h-3 w-3" /> Volver a la web</Link>
+          <Button variant="ghost" onClick={logout} disabled={saliendo} className="h-auto justify-start px-0 text-xs text-sidebar-foreground/70 hover:bg-transparent hover:text-sidebar-foreground">
+            <LogOut className="h-3 w-3" /> {saliendo ? "Cerrando sesión…" : "Cerrar sesión"}
+          </Button>
         </div>
       </aside>
 
@@ -98,7 +120,10 @@ function Admin() {
         {/* Móvil: navegación horizontal */}
         <div className="flex items-center justify-between gap-2 bg-sidebar px-5 py-4 md:hidden">
           <Logo light />
-          <button onClick={() => setRol(rol === "laura" ? "sara" : "laura")} className="rounded-full bg-sidebar-accent px-3 py-1 text-xs font-semibold text-sidebar-foreground">Ver como: {esAdmin ? "Laura" : "Sara"}</button>
+          <div className="flex items-center gap-1">
+            <button onClick={() => setRol(rol === "laura" ? "sara" : "laura")} className="rounded-full bg-sidebar-accent px-3 py-1 text-xs font-semibold text-sidebar-foreground">Ver como: {esAdmin ? "Laura" : "Sara"}</button>
+            <Button variant="ghost" size="icon" onClick={logout} disabled={saliendo} aria-label="Cerrar sesión" className="text-sidebar-foreground/70 hover:bg-sidebar-accent hover:text-sidebar-foreground"><LogOut className="h-4 w-4" /></Button>
+          </div>
         </div>
         <nav className="flex gap-1 overflow-x-auto border-b px-4 md:hidden">
           {secciones.map((s) => (

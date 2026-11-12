@@ -3,6 +3,8 @@ import { useState } from "react";
 import { Menu, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Logo } from "./Brand";
+import { useAuth } from "@/lib/auth";
+import { destinoPorRol } from "@/lib/auth-helpers";
 
 const nav = [
   { to: "/", label: "Inicio" },
@@ -12,9 +14,11 @@ const nav = [
 
 export function SiteHeader() {
   const [open, setOpen] = useState(false);
+  const { session, perfil, cargando } = useAuth();
   const pathname = useRouterState({ select: (state) => state.location.pathname });
   const slug = pathname.startsWith("/cursos/") ? pathname.split("/")[2] : undefined;
   const accesoSearch = slug ? { curso: slug } : {};
+  const destino = perfil ? destinoPorRol(perfil.role) : "/alumno";
   return (
     <header className="sticky top-0 z-40 border-b bg-background/85 backdrop-blur-md">
       <div className="container-ed flex h-18 items-center justify-between py-4">
@@ -32,9 +36,9 @@ export function SiteHeader() {
           ))}
         </nav>
         <div className="hidden items-center gap-2 md:flex">
-          <Button variant="ghost" asChild>
-            <Link to="/login" search={accesoSearch}>Iniciar sesión demo</Link>
-          </Button>
+          {cargando ? <Button variant="ghost" disabled>Cargando cuenta…</Button> : <Button variant="ghost" asChild>
+            {session ? <Link to={destino}>Mi panel</Link> : <Link to="/login" search={accesoSearch}>Iniciar sesión</Link>}
+          </Button>}
           <Button asChild>
             <Link to="/cursos">Explorar cursos</Link>
           </Button>
@@ -51,7 +55,9 @@ export function SiteHeader() {
             </Link>
           ))}
           <div className="mt-4 grid grid-cols-2 gap-2">
-            <Button variant="outline" asChild><Link to="/login" search={accesoSearch} onClick={() => setOpen(false)}>Sesión demo</Link></Button>
+            {cargando ? <Button variant="outline" disabled>Cargando…</Button> : <Button variant="outline" asChild>
+              {session ? <Link to={destino} onClick={() => setOpen(false)}>Mi panel</Link> : <Link to="/login" search={accesoSearch} onClick={() => setOpen(false)}>Iniciar sesión</Link>}
+            </Button>}
             <Button asChild><Link to="/cursos">Explorar</Link></Button>
           </div>
         </div>
@@ -77,7 +83,7 @@ export function SiteFooter() {
       <div className="border-t border-primary-foreground/15">
         <div className="container-ed flex flex-col gap-2 py-6 text-xs text-primary-foreground/60 md:flex-row md:justify-between">
           <span>© 2026 Academia Creativa · Prototipo visual, identidad conceptual no aprobada.</span>
-          <span>Sin pagos, cuentas ni datos reales.</span>
+          <span>Acceso con cuenta · Cursos, compras y progreso en demostración.</span>
         </div>
       </div>
     </footer>

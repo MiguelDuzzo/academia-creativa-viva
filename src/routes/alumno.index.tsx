@@ -7,7 +7,8 @@ import { Logo, DemoTag, Pill, ProgressBar } from "@/components/site/Brand";
 import { cursos, getLecciones } from "@/data/mock";
 import { progresoDe, useCompletadas, useMatriculasDemo } from "@/lib/demo-store";
 import { cn } from "@/lib/utils";
-import { cerrarAccesoDemo, useNombreDemo } from "@/lib/demo-access";
+import { useAuth } from "@/lib/auth";
+import { mensajeErrorAuth } from "@/lib/auth-helpers";
 
 export const Route = createFileRoute("/alumno/")({
   head: () => ({
@@ -26,11 +27,14 @@ export const Route = createFileRoute("/alumno/")({
 type Vista = "aprendizaje" | "cursos" | "perfil";
 
 function Alumno() {
-  const nombreDemo = useNombreDemo();
-  const nombre = nombreDemo ?? "Alumno de prueba";
+  const { user, perfil, cargando, cargandoPerfil, errorPerfil, refrescarPerfil, cerrarSesion } = useAuth();
+  const nombre = perfil
+    ? perfil.full_name.trim() || perfil.email
+    : cargando || (user && cargandoPerfil) ? "Cargando perfil…" : user ? "Perfil no disponible" : "Invitado";
   const iniciales = nombre.split(/\s+/).slice(0, 2).map((parte) => parte.charAt(0)).join("").toLocaleUpperCase("es-ES");
   const matriculas = useMatriculasDemo();
   const [vista, setVista] = useState<Vista>("aprendizaje");
+  const [saliendo, setSaliendo] = useState(false);
   const navigate = useNavigate();
   const completadas = useCompletadas();
   const misCursos = cursos.filter((curso) => matriculas.includes(curso.id))
@@ -48,19 +52,26 @@ function Alumno() {
     { id: "perfil" as const, label: "Mi perfil", icon: User },
   ];
 
-  const logout = () => {
-    cerrarAccesoDemo();
-    toast("Sesión demo cerrada", { description: "Se ha eliminado la identidad ficticia. No había ninguna sesión real." });
-    navigate({ to: "/login" });
+  const logout = async () => {
+    if (saliendo) return;
+    setSaliendo(true);
+    try {
+      await cerrarSesion();
+      toast.success("Sesión cerrada", { description: "Has salido de tu cuenta." });
+      await navigate({ to: "/login", replace: true });
+    } catch (error) {
+      toast.error(mensajeErrorAuth(error, "logout"));
+      setSaliendo(false);
+    }
   };
 
   return (
     <div className="min-h-screen bg-background">
       <header className="border-b bg-card">
         <div className="container-ed flex flex-wrap items-center justify-between gap-4 py-4">
-          <div className="flex items-center gap-3"><Logo /><DemoTag>Alumno demo</DemoTag></div>
+          <div className="flex items-center gap-3"><Logo /><DemoTag>Área de alumno</DemoTag></div>
           <div className="flex items-center gap-3">
-            <div className="hidden max-w-xs text-right sm:block"><p className="break-words text-sm font-semibold">{nombre}</p><p className="text-xs text-muted-foreground">Identidad de demostración</p></div>
+            <div className="hidden max-w-xs text-right sm:block"><p className="break-words text-sm font-semibold">{nombre}</p><p className="text-xs text-muted-foreground">{cargando ? "Comprobando sesión" : perfil ? (perfil.role === "admin" ? "Administración" : "Alumno") : user ? "Perfil no disponible" : "Vista previa sin sesión"}</p></div>
             <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-lavender font-display italic">{iniciales}</div>
           </div>
         </div>
@@ -70,8 +81,8 @@ function Alumno() {
               <m.icon className="h-4 w-4" /> {m.label}
             </button>
           ))}
-          <Button variant="ghost" onClick={logout} className="ml-auto h-auto shrink-0 px-4 py-3 text-sm text-muted-foreground hover:text-destructive">
-            <LogOut className="h-4 w-4" /> Cerrar sesión
+          <Button variant="ghost" onClick={logout} disabled={saliendo} className="ml-auto h-auto shrink-0 px-4 py-3 text-sm text-muted-foreground hover:text-destructive">
+            <LogOut className="h-4 w-4" /> {saliendo ? "Cerrando sesión…" : "Cerrar sesión"}
           </Button>
         </nav>
       </header>
@@ -137,12 +148,14 @@ function Alumno() {
           <section className="card-ed max-w-2xl space-y-6 p-8">
             <div className="flex items-center gap-4">
               <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-lavender font-display text-2xl italic">{iniciales}</div>
-              <div className="min-w-0"><h1 className="break-words text-3xl">{nombre}</h1><p className="text-sm text-muted-foreground">Identidad de demostración · Sin cuenta real</p></div>
+              <div className="min-w-0"><h1 className="break-words text-3xl">{nombre}</h1><p className="text-sm text-muted-foreground">{perfil ? "Perfil de tu cuenta" : user ? "No se ha podido cargar el perfil" : "Vista previa sin sesión"}</p></div>
             </div>
             <dl className="grid gap-4 sm:grid-cols-2 text-sm">
-              <div><dt className="text-muted-foreground">Cuenta</dt><dd>Acceso ficticio, sin email asociado</dd></div>
-              <div><dt className="text-muted-foreground">Intereses</dt><dd>Branding, ilustración</dd></div>
+              <div><dt className="text-muted-foreground">Email</dt><dd className="break-words">{perfil?.email ?? (user ? "No disponible" : "Sin sesión iniciada")}</dd></div>
+              <div><dt className="text-muted-foreground">Rol</dt><dd>{perfil ? (perfil.role === "admin" ? "Administración" : "Alumno") : "No disponible"}</dd></div>
             </dl>
+            {errorPerfil && <div role="alert" className="space-y-3 text-sm text-destructive"><p>{errorPerfil}</p><Button variant="outline" size="sm" onClick={() => void refrescarPerfil().catch(() => undefined)}>Reintentar</Button></div>}
+            {!user && !cargando && <Button variant="coral" asChild><Link to="/login">Iniciar sesión</Link></Button>}
             <Button variant="outline" onClick={() => toast.success("Perfil guardado (simulado)")}>Guardar cambios</Button>
           </section>
         )}

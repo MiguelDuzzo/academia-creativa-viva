@@ -3,7 +3,7 @@ import { loginSchema, registroSchema, validarOrigenAcceso } from "@/lib/demo-acc
 
 const registro = { nombre: "Alumna Demo", email: "alumna@ejemplo.es", password: "inventada123", confirmacion: "inventada123", condiciones: true };
 
-describe("Demo access validation", () => {
+describe("Authentication form validation", () => {
   it("requires login fields", () => {
     const result = loginSchema.safeParse({ email: "", password: "" });
     expect(result.success).toBe(false);
@@ -25,10 +25,10 @@ describe("Demo access validation", () => {
     expect(registroSchema.safeParse({ ...registro, password: "1234567", confirmacion: "1234567" }).success).toBe(false);
     expect(registroSchema.safeParse({ ...registro, password: "12345678", confirmacion: "12345678" }).success).toBe(true);
   });
-  it("requires illustrative acceptance", () => {
+  it("requires confirmation that the registration details were reviewed", () => {
     expect(registroSchema.safeParse({ ...registro, condiciones: false }).success).toBe(false);
   });
-  it("accepts valid demo input for both forms", () => {
+  it("accepts valid input for both forms", () => {
     expect(loginSchema.safeParse({ email: registro.email, password: registro.password }).success).toBe(true);
     expect(registroSchema.safeParse(registro).success).toBe(true);
   });
