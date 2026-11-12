@@ -1,25 +1,8 @@
-import { afterEach, describe, expect, it } from "vitest";
-import { iniciarAccesoDemo, cerrarAccesoDemo, obtenerNombreDemo } from "@/lib/demo-access";
+import { describe, expect, it } from "vitest";
 import { matricularCursoDemo, obtenerMatriculasDemo, obtenerCompletadasDemo, progresoDe, toggleLeccion } from "@/lib/demo-store";
 import { getCurso, getLecciones } from "@/data/mock";
 
-afterEach(() => cerrarAccesoDemo());
-
 describe("Student demo coherence", () => {
-  it("shares the registered name", () => {
-    iniciarAccesoDemo("  Miguel Ferrer Ruiz  ");
-    expect(obtenerNombreDemo()).toBe("Miguel Ferrer Ruiz");
-  });
-  it("replaces a prior identity with the demo login identity", () => {
-    iniciarAccesoDemo("Miguel Ferrer Ruiz");
-    iniciarAccesoDemo();
-    expect(obtenerNombreDemo()).toBe("Alumno de prueba");
-  });
-  it("removes the fictitious identity on logout", () => {
-    iniciarAccesoDemo("Miguel Ferrer Ruiz");
-    cerrarAccesoDemo();
-    expect(obtenerNombreDemo()).toBeNull();
-  });
   it("enrols the selected published course ID once without changing others", () => {
     const curso = getCurso("packaging-creativo");
     if (!curso) throw new Error("Falta packaging");

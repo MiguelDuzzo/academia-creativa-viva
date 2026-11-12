@@ -3,7 +3,7 @@ import { loginSchema, registroSchema, validarOrigenAcceso } from "@/lib/demo-acc
 
 const registro = { nombre: "Alumna Demo", email: "alumna@ejemplo.es", password: "inventada123", confirmacion: "inventada123", condiciones: true };
 
-describe("Demo access validation", () => {
+describe("Authentication form validation", () => {
   it("requires login fields", () => {
     const result = loginSchema.safeParse({ email: "", password: "" });
     expect(result.success).toBe(false);

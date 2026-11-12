@@ -7,7 +7,8 @@ import { Logo, DemoTag, Pill, ProgressBar } from "@/components/site/Brand";
 import { cursos, getLecciones } from "@/data/mock";
 import { progresoDe, useCompletadas, useMatriculasDemo } from "@/lib/demo-store";
 import { cn } from "@/lib/utils";
-import { cerrarAccesoDemo, useNombreDemo } from "@/lib/demo-access";
+import { useAuth } from "@/lib/auth";
+import { mensajeErrorAuth } from "@/lib/auth-helpers";
 
 export const Route = createFileRoute("/alumno/")({
   head: () => ({
