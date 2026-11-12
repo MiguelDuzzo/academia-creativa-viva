@@ -90,7 +90,7 @@ export function AuthAccessForm({ registro = false, curso }: { registro?: boolean
         }
         form.reset();
         setCondiciones(false);
-        await entrarConPerfil(data.user.id);
+        await entrarConPerfil(user.id);
       } else {
         const { data, error } = await supabase.auth.signInWithPassword({
           email: resultado.data.email,
