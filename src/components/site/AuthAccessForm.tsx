@@ -76,7 +76,7 @@ export function AuthAccessForm({ registro = false, curso }: { registro?: boolean
         if (!data.session) {
           // Con confirmación por correo, Supabase puede devolver un usuario sin
           // identidades cuando el email ya estaba registrado.
-          if (Array.isArray(data.user?.identities) && data.user.identities.length === 0) {
+          if (Array.isArray(user.identities) && user.identities.length === 0) {
             setErrores({ email: "Este email ya tiene una cuenta. Inicia sesión o utiliza otro email." });
             setEstado("listo");
             form.querySelector<HTMLElement>("#email")?.focus();
