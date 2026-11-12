@@ -148,12 +148,14 @@ function Alumno() {
           <section className="card-ed max-w-2xl space-y-6 p-8">
             <div className="flex items-center gap-4">
               <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-lavender font-display text-2xl italic">{iniciales}</div>
-              <div className="min-w-0"><h1 className="break-words text-3xl">{nombre}</h1><p className="text-sm text-muted-foreground">Identidad de demostración · Sin cuenta real</p></div>
+              <div className="min-w-0"><h1 className="break-words text-3xl">{nombre}</h1><p className="text-sm text-muted-foreground">{perfil ? "Perfil de tu cuenta" : user ? "No se ha podido cargar el perfil" : "Vista previa sin sesión"}</p></div>
             </div>
             <dl className="grid gap-4 sm:grid-cols-2 text-sm">
-              <div><dt className="text-muted-foreground">Cuenta</dt><dd>Acceso ficticio, sin email asociado</dd></div>
-              <div><dt className="text-muted-foreground">Intereses</dt><dd>Branding, ilustración</dd></div>
+              <div><dt className="text-muted-foreground">Email</dt><dd className="break-words">{perfil?.email ?? (user ? "No disponible" : "Sin sesión iniciada")}</dd></div>
+              <div><dt className="text-muted-foreground">Rol</dt><dd>{perfil ? (perfil.role === "admin" ? "Administración" : "Alumno") : "No disponible"}</dd></div>
             </dl>
+            {errorPerfil && <div role="alert" className="space-y-3 text-sm text-destructive"><p>{errorPerfil}</p><Button variant="outline" size="sm" onClick={() => void refrescarPerfil().catch(() => undefined)}>Reintentar</Button></div>}
+            {!user && !cargando && <Button variant="coral" asChild><Link to="/login">Iniciar sesión</Link></Button>}
             <Button variant="outline" onClick={() => toast.success("Perfil guardado (simulado)")}>Guardar cambios</Button>
           </section>
         )}
