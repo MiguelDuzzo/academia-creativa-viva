@@ -49,8 +49,24 @@ function Admin() {
   const [q, setQ] = useState("");
   const [estado, setEstado] = useState("todos");
   const [selId, setSelId] = useState<string | null>(null);
+  const [saliendo, setSaliendo] = useState(false);
+  const { perfil, cerrarSesion } = useAuth();
+  const navigate = useNavigate();
   const sel = alumnos.find((a) => a.id === selId) ?? null;
   const esAdmin = rol === "laura";
+
+  const logout = async () => {
+    if (saliendo) return;
+    setSaliendo(true);
+    try {
+      await cerrarSesion();
+      toast.success("Sesión cerrada", { description: "Has salido de tu cuenta." });
+      await navigate({ to: "/login", replace: true });
+    } catch (error) {
+      toast.error(mensajeErrorAuth(error, "logout"));
+      setSaliendo(false);
+    }
+  };
 
   const filtrados = useMemo(
     () =>

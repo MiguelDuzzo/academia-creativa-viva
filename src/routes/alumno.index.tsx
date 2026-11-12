@@ -52,10 +52,17 @@ function Alumno() {
     { id: "perfil" as const, label: "Mi perfil", icon: User },
   ];
 
-  const logout = () => {
-    cerrarAccesoDemo();
-    toast("Sesión demo cerrada", { description: "Se ha eliminado la identidad ficticia. No había ninguna sesión real." });
-    navigate({ to: "/login" });
+  const logout = async () => {
+    if (saliendo) return;
+    setSaliendo(true);
+    try {
+      await cerrarSesion();
+      toast.success("Sesión cerrada", { description: "Has salido de tu cuenta." });
+      await navigate({ to: "/login", replace: true });
+    } catch (error) {
+      toast.error(mensajeErrorAuth(error, "logout"));
+      setSaliendo(false);
+    }
   };
 
   return (

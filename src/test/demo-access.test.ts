@@ -28,7 +28,7 @@ describe("Authentication form validation", () => {
   it("requires confirmation that the registration details were reviewed", () => {
     expect(registroSchema.safeParse({ ...registro, condiciones: false }).success).toBe(false);
   });
-  it("accepts valid demo input for both forms", () => {
+  it("accepts valid input for both forms", () => {
     expect(loginSchema.safeParse({ email: registro.email, password: registro.password }).success).toBe(true);
     expect(registroSchema.safeParse(registro).success).toBe(true);
   });
