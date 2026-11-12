@@ -60,6 +60,7 @@ export function AuthAccessForm({ registro = false, curso }: { registro?: boolean
     setEstado("enviando");
     try {
       if (registro) {
+        if (!("nombre" in resultado.data)) throw new Error("Faltan los datos de registro.");
         const { data, error } = await supabase.auth.signUp({
           email: resultado.data.email,
           password: resultado.data.password,
@@ -69,6 +70,8 @@ export function AuthAccessForm({ registro = false, curso }: { registro?: boolean
           },
         });
         if (error) throw error;
+        const user = data.user;
+        if (!user) throw new Error("Supabase no ha devuelto el usuario registrado.");
 
         if (!data.session) {
           // Con confirmación por correo, Supabase puede devolver un usuario sin
