@@ -24,3 +24,11 @@
 - [x] Verificar correcciones, recorrido, contraste des erreurs/confirmaciones, 34 pruebas y compilación automática.
 - [x] Entregar informe, texto del prompt, evidencias y guía Loom.
 - Fuera de alcance: rediseño, nuevas funciones y publicación.
+
+# Reto 4 — Etapa 01: autenticación real
+- [ ] Sustituir login y registro simulados por Supabase Auth y leer el perfil persistido.
+- [ ] Centralizar sesión, renovación y cierre real sin duplicar listeners.
+- [ ] Actualizar textos, metadatos y estados de las pantallas de acceso.
+- [ ] Añadir pruebas sin credenciales y verificar rutas, formularios y responsive.
+- [ ] Documentar la validación manual pendiente con las cuentas reales del propietario.
+- Fuera de alcance: guards de rutas, cambios de catálogo, matrículas/progreso persistentes, SQL/RLS, pagos y publicación.
