@@ -15,9 +15,9 @@
 - Scope in-memory completion IDs to their course and use the shared progress calculation; this prevents completion leaking between courses.
 - Public lists and recommendations use `cursosPublicados`; administration retains the full mock collection so drafts remain inspectable.
 
-## Demo access architecture
-- Login and registration share `DemoAccessForm` and Zod validation; this keeps accessible feedback consistent without real authentication.
-- Demo access retains only a display name in a browser-updated in-memory store with a null SSR snapshot; credentials never enter storage or network calls.
-- Access routes carry only a validated course slug in search parameters; this preserves the originating course without arbitrary redirect destinations or route protection.
-- All student identity surfaces read the shared demo display name and use the same demo fallback; this avoids contradictory identities without retaining credentials.
+## Authentication and demo learning architecture
+- Login and registration share `AuthAccessForm` and Zod validation; Supabase Auth owns credentials, sessions and email confirmation, while passwords never enter application stores or logs.
+- `AuthProvider` owns the single auth-state listener and reads `profiles` outside auth callbacks; the persisted profile is the only authority for display name and role.
+- Access routes carry only a validated course slug in search parameters; this preserves the originating course without arbitrary redirect destinations.
+- Route guards remain intentionally uninstalled until Etapa 02; authenticated navigation only grants the admin destination for the persisted `admin` role.
 - Demo enrolments use published course IDs in a deduplicated in-memory store with a stable seeded SSR snapshot; the student dashboard derives its courses and metrics from these IDs and shared completion state.
