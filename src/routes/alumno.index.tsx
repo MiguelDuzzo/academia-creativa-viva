@@ -27,11 +27,14 @@ export const Route = createFileRoute("/alumno/")({
 type Vista = "aprendizaje" | "cursos" | "perfil";
 
 function Alumno() {
-  const nombreDemo = useNombreDemo();
-  const nombre = nombreDemo ?? "Alumno de prueba";
+  const { user, perfil, cargando, cargandoPerfil, errorPerfil, refrescarPerfil, cerrarSesion } = useAuth();
+  const nombre = perfil
+    ? perfil.full_name.trim() || perfil.email
+    : cargando || (user && cargandoPerfil) ? "Cargando perfil…" : user ? "Perfil no disponible" : "Invitado";
   const iniciales = nombre.split(/\s+/).slice(0, 2).map((parte) => parte.charAt(0)).join("").toLocaleUpperCase("es-ES");
   const matriculas = useMatriculasDemo();
   const [vista, setVista] = useState<Vista>("aprendizaje");
+  const [saliendo, setSaliendo] = useState(false);
   const navigate = useNavigate();
   const completadas = useCompletadas();
   const misCursos = cursos.filter((curso) => matriculas.includes(curso.id))

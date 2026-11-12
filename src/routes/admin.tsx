@@ -10,6 +10,8 @@ import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "
 import { Logo, DemoTag, ProgressBar } from "@/components/site/Brand";
 import { alumnos as alumnosIniciales, compras, cursos, formatEuro, getCurso, type Alumno } from "@/data/mock";
 import { cn } from "@/lib/utils";
+import { useAuth } from "@/lib/auth";
+import { mensajeErrorAuth } from "@/lib/auth-helpers";
 
 export const Route = createFileRoute("/admin")({
   head: () => ({

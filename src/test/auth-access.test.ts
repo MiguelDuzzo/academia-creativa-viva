@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { destinoPorRol, esEmailRegistrado, mensajeErrorAuth } from "@/lib/auth-helpers";
 
- describe("Authentication access rules", () => {
+describe("Authentication access rules", () => {
   it("sends only the persisted admin role to administration", () => {
     expect(destinoPorRol("admin")).toBe("/admin");
   });
