@@ -69,9 +69,9 @@ function Alumno() {
     <div className="min-h-screen bg-background">
       <header className="border-b bg-card">
         <div className="container-ed flex flex-wrap items-center justify-between gap-4 py-4">
-          <div className="flex items-center gap-3"><Logo /><DemoTag>Alumno demo</DemoTag></div>
+          <div className="flex items-center gap-3"><Logo /><DemoTag>Área de alumno</DemoTag></div>
           <div className="flex items-center gap-3">
-            <div className="hidden max-w-xs text-right sm:block"><p className="break-words text-sm font-semibold">{nombre}</p><p className="text-xs text-muted-foreground">Identidad de demostración</p></div>
+            <div className="hidden max-w-xs text-right sm:block"><p className="break-words text-sm font-semibold">{nombre}</p><p className="text-xs text-muted-foreground">{cargando ? "Comprobando sesión" : perfil ? (perfil.role === "admin" ? "Administración" : "Alumno") : user ? "Perfil no disponible" : "Vista previa sin sesión"}</p></div>
             <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-lavender font-display italic">{iniciales}</div>
           </div>
         </div>

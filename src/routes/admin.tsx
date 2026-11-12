@@ -108,7 +108,11 @@ function Admin() {
               <button key={r} onClick={() => setRol(r)} className={cn("rounded-full py-1.5 text-xs font-semibold capitalize transition-colors", rol === r ? "bg-sidebar-foreground text-sidebar" : "text-sidebar-foreground/70")}>{r}</button>
             ))}
           </div>
+          {perfil && <p className="break-words text-xs text-sidebar-foreground/70">Sesión: {perfil.full_name.trim() || perfil.email} · {perfil.role === "admin" ? "administración" : "alumno"}</p>}
           <Link to="/" className="inline-flex items-center gap-2 text-xs text-sidebar-foreground/60 hover:text-sidebar-foreground"><ArrowLeft className="h-3 w-3" /> Volver a la web</Link>
+          <Button variant="ghost" onClick={logout} disabled={saliendo} className="h-auto justify-start px-0 text-xs text-sidebar-foreground/70 hover:bg-transparent hover:text-sidebar-foreground">
+            <LogOut className="h-3 w-3" /> {saliendo ? "Cerrando sesión…" : "Cerrar sesión"}
+          </Button>
         </div>
       </aside>
 
