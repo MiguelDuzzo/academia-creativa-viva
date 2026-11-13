@@ -58,14 +58,17 @@ export function AuthAccessForm({ registro = false, curso }: { registro?: boolean
     setErrores({});
     setErrorGeneral(null);
     setEstado("enviando");
+    const nombre = "nombre" in resultado.data && typeof resultado.data.nombre === "string"
+      ? resultado.data.nombre.trim()
+      : null;
     try {
       if (registro) {
-        if (!("nombre" in resultado.data)) throw new Error("Faltan los datos de registro.");
+        if (nombre === null) throw new Error("Faltan los datos de registro.");
         const { data, error } = await supabase.auth.signUp({
           email: resultado.data.email,
           password: resultado.data.password,
           options: {
-            data: { full_name: resultado.data.nombre.trim() },
+            data: { full_name: nombre },
             emailRedirectTo: window.location.origin,
           },
         });
