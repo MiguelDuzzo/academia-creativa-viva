@@ -56,6 +56,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [errorPerfil, setErrorPerfil] = useState<string | null>(null);
   const eventoSesion = useRef(0);
   const solicitudPerfil = useRef(0);
+  const queryClient = useQueryClient();
 
   useEffect(() => {
     let activo = true;
