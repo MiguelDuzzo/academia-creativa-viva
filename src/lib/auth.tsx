@@ -139,11 +139,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [userId, cargarPerfil]);
 
   const cerrarSesion = useCallback(async () => {
+    await queryClient.cancelQueries();
+    queryClient.clear();
     const { error } = await supabase.auth.signOut();
     if (error) throw error;
     eventoSesion.current += 1;
     setSession(null);
-  }, []);
+  }, [queryClient]);
 
   return (
     <AuthContext.Provider value={{
