@@ -30,5 +30,13 @@
 - [x] Centralizar sesión, renovación y cierre real sin duplicar listeners.
 - [x] Actualizar textos, metadatos y estados de las pantallas de acceso.
 - [x] Verificar con respuestas controladas validaciones, perfiles y roles, ambos estados de registro, recarga, logout y móvil; 38 pruebas automatizadas superadas.
-- [ ] Validación manual del propietario con Elena y Laura: requiere sus credenciales reales y no se ha realizado.
-- Fuera de alcance: guards de rutas, cambios de catálogo, matrículas/progreso persistentes, SQL/RLS, pagos y publicación.
+- [x] Validación manual del propietario con Elena y Laura: el propietario confirmó los accesos y destinos por rol.
+- Fuera de alcance: cambios de catálogo, matrículas/progreso persistentes, SQL/RLS, pagos y publicación.
+
+# Reto 4 — Etapa 02: protección de rutas y permisos
+- [ ] Impedir el renderizado SSR y el acceso sin sesión/perfil en /alumno, /alumno/leccion y /admin.
+- [ ] Limitar /admin al rol admin persistido y las lecciones a matrícula real o administración.
+- [ ] Mantener estados de carga, error/reintento y denegación sin exponer contenido de aprendizaje.
+- [ ] Añadir pruebas de reglas y verificar visitante, student, admin, recarga, logout, móvil y compilación.
+- [ ] Dejar constancia de la validación manual pendiente con las cuentas reales del propietario.
+- Fuera de alcance: lectura real de lecciones, cambios de catálogo/compra/progreso, SQL/RLS, Etapa 03 y publicación.

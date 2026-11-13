@@ -9,8 +9,10 @@ import { progresoDe, useCompletadas, useMatriculasDemo } from "@/lib/demo-store"
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/lib/auth";
 import { mensajeErrorAuth } from "@/lib/auth-helpers";
+import { RequireAuth } from "@/components/site/AuthGuard";
 
 export const Route = createFileRoute("/alumno/")({
+  ssr: false,
   head: () => ({
     meta: [
       { property: "og:type", content: "website" },
@@ -21,8 +23,12 @@ export const Route = createFileRoute("/alumno/")({
       { property: "og:description", content: "Panel de alumno de demostración." },
     ],
   }),
-  component: Alumno,
+  component: AlumnoRoute,
 });
+
+function AlumnoRoute() {
+  return <RequireAuth><Alumno /></RequireAuth>;
+}
 
 type Vista = "aprendizaje" | "cursos" | "perfil";
 

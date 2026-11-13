@@ -12,8 +12,10 @@ import { alumnos as alumnosIniciales, compras, cursos, formatEuro, getCurso, typ
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/lib/auth";
 import { mensajeErrorAuth } from "@/lib/auth-helpers";
+import { RequireAuth } from "@/components/site/AuthGuard";
 
 export const Route = createFileRoute("/admin")({
+  ssr: false,
   head: () => ({
     meta: [
       { property: "og:type", content: "website" },
@@ -24,8 +26,12 @@ export const Route = createFileRoute("/admin")({
       { property: "og:description", content: "Panel administrativo de demostración." },
     ],
   }),
-  component: Admin,
+  component: AdminRoute,
 });
+
+function AdminRoute() {
+  return <RequireAuth adminOnly><Admin /></RequireAuth>;
+}
 
 type Seccion = "resumen" | "cursos" | "alumnos" | "compras" | "ajustes";
 const secciones = [

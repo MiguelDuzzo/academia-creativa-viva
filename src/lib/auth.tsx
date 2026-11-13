@@ -8,6 +8,7 @@ import {
   type ReactNode,
 } from "react";
 import type { Session, User } from "@supabase/supabase-js";
+import { useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import type { Tables } from "@/integrations/supabase/types";
 import { PerfilNoDisponibleError } from "@/lib/auth-helpers";
@@ -55,6 +56,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [errorPerfil, setErrorPerfil] = useState<string | null>(null);
   const eventoSesion = useRef(0);
   const solicitudPerfil = useRef(0);
+  const queryClient = useQueryClient();
 
   useEffect(() => {
     let activo = true;
@@ -69,8 +71,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     const eventoInicial = eventoSesion.current;
     void supabase.auth.getSession()
-      .then(({ data }) => {
-        if (activo && eventoSesion.current === eventoInicial) setSession(data.session);
+      .then(async ({ data }) => {
+        if (!data.session) {
+          if (activo && eventoSesion.current === eventoInicial) setSession(null);
+          return;
+        }
+        // Una sesión recuperada del almacenamiento se revalida antes de abrir
+        // cualquier ruta protegida; el perfil y RLS siguen siendo la autoridad.
+        const { data: usuario, error } = await supabase.auth.getUser();
+        if (error || !usuario.user) {
+          if (activo && eventoSesion.current === eventoInicial) setSession(null);
+          return;
+        }
+        if (activo && eventoSesion.current === eventoInicial) {
+          setSession({ ...data.session, user: usuario.user });
+        }
       })
       .catch(() => {
         if (activo) setSession(null);
@@ -124,11 +139,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [userId, cargarPerfil]);
 
   const cerrarSesion = useCallback(async () => {
+    await queryClient.cancelQueries();
+    queryClient.clear();
     const { error } = await supabase.auth.signOut();
     if (error) throw error;
     eventoSesion.current += 1;
     setSession(null);
-  }, []);
+  }, [queryClient]);
 
   return (
     <AuthContext.Provider value={{
