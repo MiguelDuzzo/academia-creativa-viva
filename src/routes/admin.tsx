@@ -12,8 +12,10 @@ import { alumnos as alumnosIniciales, compras, cursos, formatEuro, getCurso, typ
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/lib/auth";
 import { mensajeErrorAuth } from "@/lib/auth-helpers";
+import { RequireAuth } from "@/components/site/AuthGuard";
 
 export const Route = createFileRoute("/admin")({
+  ssr: false,
   head: () => ({
     meta: [
       { property: "og:type", content: "website" },
