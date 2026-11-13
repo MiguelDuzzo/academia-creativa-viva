@@ -71,8 +71,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     const eventoInicial = eventoSesion.current;
     void supabase.auth.getSession()
-      .then(({ data }) => {
-        if (activo && eventoSesion.current === eventoInicial) setSession(data.session);
+      .then(async ({ data }) => {
+        if (!data.session) {
+          if (activo && eventoSesion.current === eventoInicial) setSession(null);
+          return;
+        }
+        // Una sesión recuperada del almacenamiento se revalida antes de abrir
+        // cualquier ruta protegida; el perfil y RLS siguen siendo la autoridad.
+        const { data: usuario, error } = await supabase.auth.getUser();
+        if (error || !usuario.user) {
+          if (activo && eventoSesion.current === eventoInicial) setSession(null);
+          return;
+        }
+        if (activo && eventoSesion.current === eventoInicial) {
+          setSession({ ...data.session, user: usuario.user });
+        }
       })
       .catch(() => {
         if (activo) setSession(null);
