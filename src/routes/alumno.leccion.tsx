@@ -8,18 +8,14 @@ import { DemoTag, ProgressBar } from "@/components/site/Brand";
 import { getCurso, getLecciones, validarCursoLeccion, type Curso } from "@/data/mock";
 import { progresoDe, toggleLeccion, useCompletadas } from "@/lib/demo-store";
 import { cn } from "@/lib/utils";
+import { RequireAuth, RequireLessonAccess } from "@/components/site/AuthGuard";
 
 export const Route = createFileRoute("/alumno/leccion")({
+  ssr: false,
   validateSearch: validarCursoLeccion,
-  loaderDeps: ({ search }) => ({ curso: search.curso }),
-  loader: ({ deps }) => {
-    const curso = getCurso(deps.curso);
-    if (!curso) throw notFound();
-    return { curso };
-  },
-  head: ({ loaderData }) => {
-    const title = `Lección — ${loaderData?.curso.titulo ?? "Curso no encontrado"} · Academia Creativa (demo)`;
-    const description = loaderData?.curso.descripcion ?? "Experiencia de aprendizaje ficticia.";
+  head: () => {
+    const title = "Lección — Academia Creativa (demo)";
+    const description = "Lección de la experiencia de aprendizaje de Academia Creativa.";
     return { meta: [
       { title }, { name: "description", content: description },
       { property: "og:title", content: title }, { property: "og:description", content: description },
@@ -30,7 +26,17 @@ export const Route = createFileRoute("/alumno/leccion")({
 });
 
 function LeccionRoute() {
-  const { curso } = Route.useLoaderData();
+  const { curso: slug } = Route.useSearch();
+  return <RequireAuth curso={slug}>
+    <RequireLessonAccess slug={slug}>
+      <LeccionAutorizada slug={slug} />
+    </RequireLessonAccess>
+  </RequireAuth>;
+}
+
+function LeccionAutorizada({ slug }: { slug: string }) {
+  const curso = getCurso(slug);
+  if (!curso) throw notFound();
   return <Leccion key={curso.id} curso={curso} />;
 }
 

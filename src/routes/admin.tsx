@@ -26,8 +26,12 @@ export const Route = createFileRoute("/admin")({
       { property: "og:description", content: "Panel administrativo de demostración." },
     ],
   }),
-  component: Admin,
+  component: AdminRoute,
 });
+
+function AdminRoute() {
+  return <RequireAuth adminOnly><Admin /></RequireAuth>;
+}
 
 type Seccion = "resumen" | "cursos" | "alumnos" | "compras" | "ajustes";
 const secciones = [

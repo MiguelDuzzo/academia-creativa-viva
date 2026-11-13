@@ -23,8 +23,12 @@ export const Route = createFileRoute("/alumno/")({
       { property: "og:description", content: "Panel de alumno de demostración." },
     ],
   }),
-  component: Alumno,
+  component: AlumnoRoute,
 });
+
+function AlumnoRoute() {
+  return <RequireAuth><Alumno /></RequireAuth>;
+}
 
 type Vista = "aprendizaje" | "cursos" | "perfil";
 
