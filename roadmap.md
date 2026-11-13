@@ -26,9 +26,9 @@
 - Fuera de alcance: rediseño, nuevas funciones y publicación.
 
 # Reto 4 — Etapa 01: autenticación real
-- [ ] Sustituir login y registro simulados por Supabase Auth y leer el perfil persistido.
-- [ ] Centralizar sesión, renovación y cierre real sin duplicar listeners.
-- [ ] Actualizar textos, metadatos y estados de las pantallas de acceso.
-- [ ] Añadir pruebas sin credenciales y verificar rutas, formularios y responsive.
-- [ ] Documentar la validación manual pendiente con las cuentas reales del propietario.
+- [x] Sustituir login y registro simulados por Supabase Auth y leer el perfil persistido.
+- [x] Centralizar sesión, renovación y cierre real sin duplicar listeners.
+- [x] Actualizar textos, metadatos y estados de las pantallas de acceso.
+- [x] Verificar con respuestas controladas validaciones, perfiles y roles, ambos estados de registro, recarga, logout y móvil; 38 pruebas automatizadas superadas.
+- [ ] Validación manual del propietario con Elena y Laura: requiere sus credenciales reales y no se ha realizado.
 - Fuera de alcance: guards de rutas, cambios de catálogo, matrículas/progreso persistentes, SQL/RLS, pagos y publicación.
