@@ -16,7 +16,12 @@ vi.mock("@tanstack/react-router", async (importOriginal) => {
   };
 });
 
-function estadoHeader({ userId = "usuario-actual", profileId = userId, role = "student", cargandoPerfil = false } = {}) {
+function estadoHeader({ userId = "usuario-actual", profileId = userId, role = "student", cargandoPerfil = false }: {
+  userId?: string;
+  profileId?: string;
+  role?: string;
+  cargandoPerfil?: boolean;
+} = {}) {
   return {
     session: { user: { id: userId, user_metadata: { role: "admin" } } },
     perfil: { id: profileId, full_name: "Perfil", email: "perfil@example.test", role },
