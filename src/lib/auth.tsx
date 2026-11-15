@@ -56,7 +56,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [errorPerfil, setErrorPerfil] = useState<string | null>(null);
   const eventoSesion = useRef(0);
   const solicitudPerfil = useRef(0);
+  const usuarioSesion = useRef<string | null>(null);
   const queryClient = useQueryClient();
+
+  const aplicarSesion = useCallback((siguienteSesion: Session | null) => {
+    const siguienteId = siguienteSesion?.user.id ?? null;
+    if (usuarioSesion.current !== siguienteId) {
+      usuarioSesion.current = siguienteId;
+      solicitudPerfil.current += 1;
+      setPerfil(null);
+      setErrorPerfil(null);
+      setCargandoPerfil(Boolean(siguienteId));
+    }
+    setSession(siguienteSesion);
+  }, []);
 
   useEffect(() => {
     let activo = true;
@@ -65,7 +78,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const { data: { subscription } } = supabase.auth.onAuthStateChange((event, siguienteSesion) => {
       if (event === "INITIAL_SESSION" || !activo) return;
       eventoSesion.current += 1;
-      setSession(siguienteSesion);
+      aplicarSesion(siguienteSesion);
       setCargando(false);
     });
 
@@ -73,22 +86,22 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     void supabase.auth.getSession()
       .then(async ({ data }) => {
         if (!data.session) {
-          if (activo && eventoSesion.current === eventoInicial) setSession(null);
+          if (activo && eventoSesion.current === eventoInicial) aplicarSesion(null);
           return;
         }
         // Una sesión recuperada del almacenamiento se revalida antes de abrir
         // cualquier ruta protegida; el perfil y RLS siguen siendo la autoridad.
         const { data: usuario, error } = await supabase.auth.getUser();
         if (error || !usuario.user) {
-          if (activo && eventoSesion.current === eventoInicial) setSession(null);
+          if (activo && eventoSesion.current === eventoInicial) aplicarSesion(null);
           return;
         }
         if (activo && eventoSesion.current === eventoInicial) {
-          setSession({ ...data.session, user: usuario.user });
+          aplicarSesion({ ...data.session, user: usuario.user });
         }
       })
       .catch(() => {
-        if (activo) setSession(null);
+        if (activo) aplicarSesion(null);
       })
       .finally(() => {
         if (activo) setCargando(false);
@@ -98,7 +111,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       activo = false;
       subscription.unsubscribe();
     };
-  }, []);
+  }, [aplicarSesion]);
 
   const cargarPerfil = useCallback(async (userId: string) => {
     const solicitud = ++solicitudPerfil.current;
@@ -144,8 +157,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const { error } = await supabase.auth.signOut();
     if (error) throw error;
     eventoSesion.current += 1;
-    setSession(null);
-  }, [queryClient]);
+    aplicarSesion(null);
+  }, [queryClient, aplicarSesion]);
 
   return (
     <AuthContext.Provider value={{
