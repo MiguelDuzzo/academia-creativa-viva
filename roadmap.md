@@ -38,7 +38,7 @@
 - [x] Limitar /admin al rol admin persistido y las lecciones a matrícula real o administración.
 - [x] Mantener estados de carga, error/reintento y denegación sin exponer contenido de aprendizaje.
 - [x] Impedir que un perfil almacenado de otra cuenta autorice la sesión actual; limpiar perfil y caché al cambiar de cuenta o salir.
-- [x] Verificar visitante, student, admin, recarga, logout, errores con reintento, móvil y HTML sin contenido protegido: 24 comprobaciones simuladas de navegador superadas.
+- [x] Verificar visitante, student, admin, recarga, logout, cambio de cuenta, errores con reintento, móvil y HTML sin contenido protegido: 26 comprobaciones simuladas de navegador superadas.
 - [x] Compilación y TypeScript correctos; 58 pruebas automatizadas superadas.
 - [ ] Validación manual del propietario con las cuentas reales Elena y Laura (las pruebas de este QA usan respuestas simuladas).
 - Fuera de alcance: lectura real de lecciones, cambios de catálogo/compra/progreso, SQL/RLS, Etapa 03 y publicación.
