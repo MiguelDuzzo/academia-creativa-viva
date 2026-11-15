@@ -1,4 +1,4 @@
-import { createFileRoute, Link, notFound } from "@tanstack/react-router";
+import { createFileRoute, notFound } from "@tanstack/react-router";
 import { useState } from "react";
 import { toast } from "sonner";
 import { ArrowLeft, Check, ChevronLeft, ChevronRight, Download, FileText, Play, Menu } from "lucide-react";
@@ -8,7 +8,7 @@ import { DemoTag, ProgressBar } from "@/components/site/Brand";
 import { getCurso, getLecciones, validarCursoLeccion, type Curso } from "@/data/mock";
 import { progresoDe, toggleLeccion, useCompletadas } from "@/lib/demo-store";
 import { cn } from "@/lib/utils";
-import { RequireAuth, RequireLessonAccess } from "@/components/site/AuthGuard";
+import { EnlacePanel, RequireAuth, RequireLessonAccess } from "@/components/site/AuthGuard";
 
 export const Route = createFileRoute("/alumno/leccion")({
   ssr: false,
@@ -77,7 +77,7 @@ function Leccion({ curso }: { curso: Curso }) {
   const progreso = progresoDe(completadas, curso);
   const anterior = leccionesTotales[idx - 1];
   const siguiente = leccionesTotales[idx + 1];
-  if (!leccion) return <Link to="/alumno">Volver al panel</Link>;
+  if (!leccion) return <EnlacePanel>Volver al panel</EnlacePanel>;
 
   const marcar = () => {
     toggleLeccion(actual);
@@ -88,7 +88,7 @@ function Leccion({ curso }: { curso: Curso }) {
   return (
     <div className="flex min-h-screen bg-background">
       <aside className="sticky top-0 hidden h-screen w-80 shrink-0 overflow-y-auto bg-sidebar p-6 text-sidebar-foreground lg:block">
-        <Link to="/alumno" className="mb-8 inline-flex items-center gap-2 text-sm text-sidebar-foreground/70 hover:text-sidebar-foreground"><ArrowLeft className="h-4 w-4" /> Volver al panel</Link>
+        <EnlacePanel className="mb-8 inline-flex items-center gap-2 text-sm text-sidebar-foreground/70 hover:text-sidebar-foreground"><ArrowLeft className="h-4 w-4" /> Volver al panel</EnlacePanel>
         <p className="font-display mb-4 text-xl leading-snug">{curso.titulo}</p>
         <div className="mb-8 space-y-2"><ProgressBar value={progreso} className="bg-sidebar-accent" /><p className="text-xs text-sidebar-foreground/60">{progreso} % completado</p></div>
         <Temario curso={curso} actual={actual} onSelect={select} />
@@ -105,7 +105,7 @@ function Leccion({ curso }: { curso: Curso }) {
         <header className="flex items-center justify-between gap-3 border-b px-5 py-4 md:px-10">
           <div className="flex items-center gap-3">
             <Button variant="ghost" size="icon" className="lg:hidden" onClick={() => setMenu(true)} aria-label="Abrir temario"><Menu /></Button>
-            <Link to="/alumno" className="inline-flex items-center gap-2 text-sm font-medium lg:hidden"><ArrowLeft className="h-4 w-4" /> Panel</Link>
+            <EnlacePanel className="inline-flex items-center gap-2 text-sm font-medium lg:hidden"><ArrowLeft className="h-4 w-4" /> Panel</EnlacePanel>
             <p className="hidden text-sm text-muted-foreground lg:block">{curso.modulos[leccion.modulo]?.modulo}</p>
           </div>
           <DemoTag>Vídeo de muestra</DemoTag>
@@ -154,7 +154,7 @@ function Leccion({ curso }: { curso: Curso }) {
             {siguiente ? (
               <Button onClick={() => setActual(siguiente.id)}>Siguiente <ChevronRight /></Button>
             ) : (
-              <Button asChild><Link to="/alumno">Volver al panel</Link></Button>
+              <Button asChild><EnlacePanel>Volver al panel</EnlacePanel></Button>
             )}
           </div>
         </div>
