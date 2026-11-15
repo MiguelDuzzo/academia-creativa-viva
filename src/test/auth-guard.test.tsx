@@ -76,6 +76,15 @@ describe("RequireAuth", () => {
     expect(screen.queryByTestId("protegido")).not.toBeInTheDocument();
   });
 
+  it("ignores an admin role injected into browser user metadata", () => {
+    authState.current = {
+      ...estadoAuth({ role: "student" }),
+      user: { id: "usuario-actual", user_metadata: { role: "admin" } },
+    };
+    render(<RequireAuth adminOnly><div data-testid="protegido" /></RequireAuth>);
+    expect(screen.queryByTestId("protegido")).not.toBeInTheDocument();
+  });
+
   it("renders protected content only for the matching admin profile", () => {
     authState.current = estadoAuth({ role: "admin" });
     render(<RequireAuth adminOnly><div data-testid="protegido" /></RequireAuth>);
@@ -84,6 +93,13 @@ describe("RequireAuth", () => {
 });
 
 describe("RequireLessonAccess", () => {
+  it("does not query or mount lesson content without a user and profile", () => {
+    authState.current = { ...estadoAuth(), user: null, perfil: null };
+    renderWithQuery(<RequireLessonAccess slug="identidad-visual"><div data-testid="leccion" /></RequireLessonAccess>);
+    expect(comprobarAccesoLeccion).not.toHaveBeenCalled();
+    expect(screen.queryByTestId("leccion")).not.toBeInTheDocument();
+  });
+
   it("does not mount lesson content while enrollment is pending", () => {
     authState.current = estadoAuth();
     vi.mocked(comprobarAccesoLeccion).mockReturnValue(new Promise(() => undefined));

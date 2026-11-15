@@ -92,7 +92,7 @@ export function RequireAuth({ children, adminOnly = false, curso }: {
 export function RequireLessonAccess({ slug, children }: { slug: string; children: ReactNode }) {
   const { user, perfil } = useAuth();
   const userId = user?.id;
-  const role = perfil?.id === userId ? perfil.role : undefined;
+  const role = userId && perfil && perfil.id === userId ? perfil.role : undefined;
   const consulta = useQuery({
     queryKey: ["acceso-leccion", userId, role, slug],
     queryFn: () => {
