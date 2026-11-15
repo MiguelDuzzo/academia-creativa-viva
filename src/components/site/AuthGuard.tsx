@@ -68,14 +68,17 @@ export function RequireAuth({ children, adminOnly = false, curso }: {
 
   if (cargando) return <CargandoAcceso />;
   if (!session) return <Navigate to="/login" search={curso ? { curso } : {}} replace />;
-  if (cargandoPerfil || (!perfil && !errorPerfil)) return <CargandoAcceso />;
-  if (errorPerfil || !perfil) {
+  const perfilActual = perfil?.id === session.user.id ? perfil : null;
+  if (cargandoPerfil || (!perfilActual && !errorPerfil)) return <CargandoAcceso />;
+  if (errorPerfil || !perfilActual) {
+    // Un perfil de otra cuenta nunca autoriza, aunque todavía esté en memoria.
+    if (perfil && !perfilActual) return <CargandoAcceso />;
     return <ErrorAcceso
       mensaje={errorPerfil ?? "No hay un perfil disponible para esta cuenta."}
       reintentar={() => void refrescarPerfil().catch(() => undefined)}
     />;
   }
-  if (adminOnly && perfil.role !== "admin") {
+  if (adminOnly && perfilActual.role !== "admin") {
     return <MensajeAcceso
       titulo="Acceso restringido"
       descripcion="El panel de gestión está reservado a la administración de la academia."
@@ -89,7 +92,7 @@ export function RequireAuth({ children, adminOnly = false, curso }: {
 export function RequireLessonAccess({ slug, children }: { slug: string; children: ReactNode }) {
   const { user, perfil } = useAuth();
   const userId = user?.id;
-  const role = perfil?.role;
+  const role = userId && perfil && perfil.id === userId ? perfil.role : undefined;
   const consulta = useQuery({
     queryKey: ["acceso-leccion", userId, role, slug],
     queryFn: () => {

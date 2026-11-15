@@ -14,11 +14,13 @@ const nav = [
 
 export function SiteHeader() {
   const [open, setOpen] = useState(false);
-  const { session, perfil, cargando } = useAuth();
+  const { session, perfil, cargando, cargandoPerfil, errorPerfil } = useAuth();
   const pathname = useRouterState({ select: (state) => state.location.pathname });
   const slug = pathname.startsWith("/cursos/") ? pathname.split("/")[2] : undefined;
   const accesoSearch = slug ? { curso: slug } : {};
-  const destino = perfil ? destinoPorRol(perfil.role) : "/alumno";
+  const perfilActual = session && perfil?.id === session.user.id ? perfil : null;
+  const destino = perfilActual ? destinoPorRol(perfilActual.role) : "/alumno";
+  const cargandoCuenta = cargando || cargandoPerfil || Boolean(session && !perfilActual && !errorPerfil);
   return (
     <header className="sticky top-0 z-40 border-b bg-background/85 backdrop-blur-md">
       <div className="container-ed flex h-18 items-center justify-between py-4">
@@ -36,7 +38,7 @@ export function SiteHeader() {
           ))}
         </nav>
         <div className="hidden items-center gap-2 md:flex">
-          {cargando ? <Button variant="ghost" disabled>Cargando cuenta…</Button> : <Button variant="ghost" asChild>
+          {cargandoCuenta ? <Button variant="ghost" disabled>Cargando cuenta…</Button> : <Button variant="ghost" asChild>
             {session ? <Link to={destino}>Mi panel</Link> : <Link to="/login" search={accesoSearch}>Iniciar sesión</Link>}
           </Button>}
           <Button asChild>
@@ -55,7 +57,7 @@ export function SiteHeader() {
             </Link>
           ))}
           <div className="mt-4 grid grid-cols-2 gap-2">
-            {cargando ? <Button variant="outline" disabled>Cargando…</Button> : <Button variant="outline" asChild>
+            {cargandoCuenta ? <Button variant="outline" disabled>Cargando…</Button> : <Button variant="outline" asChild>
               {session ? <Link to={destino} onClick={() => setOpen(false)}>Mi panel</Link> : <Link to="/login" search={accesoSearch} onClick={() => setOpen(false)}>Iniciar sesión</Link>}
             </Button>}
             <Button asChild><Link to="/cursos">Explorar</Link></Button>
