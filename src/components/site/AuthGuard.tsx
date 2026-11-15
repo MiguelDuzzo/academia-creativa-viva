@@ -1,11 +1,46 @@
-import type { ReactNode } from "react";
+import type { ReactNode, Ref } from "react";
 import { Link, Navigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { AlertCircle, LoaderCircle, ShieldX } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { SiteShell } from "@/components/site/SiteLayout";
 import { useAuth } from "@/lib/auth";
+import { destinoPorRol } from "@/lib/auth-helpers";
 import { comprobarAccesoLeccion } from "@/lib/lesson-access";
+
+// Panel según el rol persistido en `profiles`. Sin perfil validado de la sesión actual
+// (cargando, con error o de otra cuenta) no se deduce ningún destino.
+function usePanelDestino(): "/admin" | "/alumno" | null {
+  const { session, perfil, cargando, cargandoPerfil, errorPerfil } = useAuth();
+  if (
+    cargando ||
+    cargandoPerfil ||
+    errorPerfil ||
+    !session ||
+    !perfil ||
+    perfil.id !== session.user.id
+  )
+    return null;
+  return destinoPorRol(perfil.role);
+}
+
+export function EnlacePanel({
+  children,
+  className,
+  ref,
+}: {
+  children: ReactNode;
+  className?: string | undefined;
+  ref?: Ref<HTMLAnchorElement> | undefined;
+}) {
+  const destino = usePanelDestino();
+  if (!destino) return null;
+  return (
+    <Link to={destino} ref={ref} {...(className ? { className } : {})}>
+      {children}
+    </Link>
+  );
+}
 
 function CargandoAcceso({ matricula = false }: { matricula?: boolean }) {
   return (
@@ -67,7 +102,9 @@ export function RequireAuth({ children, adminOnly = false, curso }: {
   const { session, perfil, cargando, cargandoPerfil, errorPerfil, refrescarPerfil } = useAuth();
 
   if (cargando) return <CargandoAcceso />;
-  if (!session) return <Navigate to="/login" search={curso ? { curso } : {}} replace />;
+  // `curso` solo llega desde la ruta de lección: se pide volver a ella tras el login.
+  if (!session)
+    return <Navigate to="/login" search={curso ? { curso, destino: "leccion" } : {}} replace />;
   const perfilActual = perfil?.id === session.user.id ? perfil : null;
   if (cargandoPerfil || (!perfilActual && !errorPerfil)) return <CargandoAcceso />;
   if (errorPerfil || !perfilActual) {
@@ -116,7 +153,7 @@ export function RequireLessonAccess({ slug, children }: { slug: string; children
       descripcion="No hemos encontrado este curso o no está disponible para tu cuenta."
     >
       <Button variant="coral" asChild><Link to="/cursos">Explorar cursos</Link></Button>
-      <Button variant="outline" asChild><Link to="/alumno">Volver al panel</Link></Button>
+      <Button variant="outline" asChild><EnlacePanel>Volver al panel</EnlacePanel></Button>
     </MensajeAcceso>;
   }
   if (consulta.data !== "permitir") {
@@ -125,7 +162,7 @@ export function RequireLessonAccess({ slug, children }: { slug: string; children
       descripcion="Necesitas una matrícula activa en este curso para acceder a sus lecciones."
     >
       <Button variant="coral" asChild><Link to="/cursos">Explorar cursos</Link></Button>
-      <Button variant="outline" asChild><Link to="/alumno">Volver al panel</Link></Button>
+      <Button variant="outline" asChild><EnlacePanel>Volver al panel</EnlacePanel></Button>
     </MensajeAcceso>;
   }
   return children;

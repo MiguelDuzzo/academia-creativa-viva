@@ -19,3 +19,17 @@ export function validarOrigenAcceso(search: Record<string, unknown>): { curso?: 
   const slug = search["curso"];
   return typeof slug === "string" && getCurso(slug) ? { curso: slug } : {};
 }
+
+// Único destino admitido tras el login: la lección del curso validado. Nunca es una URL
+// ni una ruta libre, y no concede permisos: los guards vuelven a comprobar rol y matrícula.
+export type DestinoLogin = "leccion";
+
+export function validarAccesoLogin(search: Record<string, unknown>): {
+  curso?: string;
+  destino?: DestinoLogin;
+} {
+  const origen = validarOrigenAcceso(search);
+  return origen.curso && search["destino"] === "leccion"
+    ? { ...origen, destino: "leccion" }
+    : origen;
+}

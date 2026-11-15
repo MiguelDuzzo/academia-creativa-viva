@@ -1,4 +1,4 @@
-import { useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { Eye, EyeOff, ArrowLeft, ArrowRight, LoaderCircle } from "lucide-react";
 import { toast } from "sonner";
@@ -9,14 +9,36 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { DemoTag } from "./Brand";
 import { SiteShell } from "./SiteLayout";
 import { getCurso } from "@/data/mock";
-import { loginSchema, registroSchema } from "@/lib/demo-access";
+import { loginSchema, registroSchema, type DestinoLogin } from "@/lib/demo-access";
 import { supabase } from "@/integrations/supabase/client";
 import { obtenerPerfil, type Perfil } from "@/lib/auth";
 import { destinoPorRol, esEmailRegistrado, mensajeErrorAuth } from "@/lib/auth-helpers";
 
 type Estado = "listo" | "enviando" | "confirmado" | "revisar-email";
 
-export function AuthAccessForm({ registro = false, curso }: { registro?: boolean; curso?: string | undefined }) {
+// Los campos de credenciales no tienen `name`: un envío HTML nativo (antes de que React
+// hidrate o sin JavaScript) no puede serializarlos. Los valores se leen por su `id`.
+const CAMPOS_LOGIN = ["email", "password"] as const;
+const CAMPOS_REGISTRO = ["nombre", "email", "password", "confirmacion"] as const;
+
+function leerCampos(form: HTMLFormElement, ids: readonly string[]): Record<string, string> {
+  const datos: Record<string, string> = {};
+  for (const id of ids) {
+    const campo = form.elements.namedItem(id);
+    if (campo instanceof HTMLInputElement) datos[id] = campo.value;
+  }
+  return datos;
+}
+
+export function AuthAccessForm({
+  registro = false,
+  curso,
+  destino,
+}: {
+  registro?: boolean;
+  curso?: string | undefined;
+  destino?: DestinoLogin | undefined;
+}) {
   const navigate = useNavigate();
   const formRef = useRef<HTMLFormElement>(null);
   const [errores, setErrores] = useState<Record<string, string>>({});
@@ -24,6 +46,10 @@ export function AuthAccessForm({ registro = false, curso }: { registro?: boolean
   const [visibles, setVisibles] = useState<Record<string, boolean>>({});
   const [condiciones, setCondiciones] = useState(false);
   const [estado, setEstado] = useState<Estado>("listo");
+  // Hasta hidratar, el único botón de envío está desactivado: el navegador no permite
+  // enviar el formulario ni con clic ni con Intro.
+  const [hidratado, setHidratado] = useState(false);
+  useEffect(() => setHidratado(true), []);
   const origen = curso ? getCurso(curso) : undefined;
   const search = origen ? { curso: origen.slug } : {};
 
@@ -33,6 +59,12 @@ export function AuthAccessForm({ registro = false, curso }: { registro?: boolean
     toast.success(registro ? "Cuenta creada" : "Sesión iniciada", {
       description: `Perfil cargado: ${perfil.full_name.trim() || perfil.email}.`,
     });
+    // Solo el login vuelve a la lección solicitada; sus guards comprueban de nuevo
+    // sesión, perfil y matrícula antes de mostrar contenido.
+    if (!registro && destino === "leccion" && origen) {
+      await navigate({ to: "/alumno/leccion", search: { curso: origen.slug }, replace: true });
+      return;
+    }
     await navigate({ to: destinoPorRol(perfil.role) });
   }
 
@@ -40,7 +72,7 @@ export function AuthAccessForm({ registro = false, curso }: { registro?: boolean
     event.preventDefault();
     if (estado !== "listo") return;
     const form = event.currentTarget;
-    const datos = Object.fromEntries(new FormData(form));
+    const datos = leerCampos(form, registro ? CAMPOS_REGISTRO : CAMPOS_LOGIN);
     const resultado = (registro ? registroSchema : loginSchema).safeParse({ ...datos, condiciones });
     if (!resultado.success) {
       const next: Record<string, string> = {};
@@ -120,7 +152,7 @@ export function AuthAccessForm({ registro = false, curso }: { registro?: boolean
     return <div className="space-y-2" key={id}>
       <Label htmlFor={id}>{label}</Label>
       <div className="relative">
-        <Input id={id} name={id} type={password ? (visibles[id] ? "text" : "password") : id === "email" ? "email" : "text"}
+        <Input id={id} type={password ? (visibles[id] ? "text" : "password") : id === "email" ? "email" : "text"}
           autoComplete={password ? (registro ? "new-password" : "current-password") : id === "email" ? "email" : "name"}
           required maxLength={id === "nombre" ? 80 : id === "email" ? 255 : 128}
           aria-invalid={Boolean(error)} aria-describedby={error ? `${id}-error` : id === "password" && registro ? "password-help" : undefined}
@@ -168,7 +200,7 @@ export function AuthAccessForm({ registro = false, curso }: { registro?: boolean
           <div role="status" aria-live="polite" className="text-sm text-success">
             {estado === "confirmado" ? "Sesión iniciada. Abriendo tu panel…" : estado === "enviando" ? (registro ? "Creando tu cuenta…" : "Comprobando tus datos…") : estado === "revisar-email" ? "Comprueba tu correo para confirmar la cuenta. Después podrás iniciar sesión." : null}
           </div>
-          <Button variant="coral" size="lg" type="submit" className="w-full" disabled={estado !== "listo"}>
+          <Button variant="coral" size="lg" type="submit" className="w-full" disabled={!hidratado || estado !== "listo"}>
             {estado === "enviando" ? <LoaderCircle className="motion-safe:animate-spin" /> : <ArrowRight />}
             {estado === "confirmado" ? "Sesión iniciada" : estado === "enviando" ? (registro ? "Creando cuenta…" : "Entrando…") : estado === "revisar-email" ? "Confirma tu correo para continuar" : registro ? "Crear cuenta" : "Entrar"}
           </Button>

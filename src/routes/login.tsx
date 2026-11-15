@@ -1,9 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { AuthAccessForm } from "@/components/site/AuthAccessForm";
-import { validarOrigenAcceso } from "@/lib/demo-access";
+import { validarAccesoLogin } from "@/lib/demo-access";
 
 export const Route = createFileRoute("/login")({
-  validateSearch: validarOrigenAcceso,
+  validateSearch: validarAccesoLogin,
   head: () => ({ meta: [
     { title: "Iniciar sesión — Academia Creativa" },
     { name: "description", content: "Accede a tu cuenta de Academia Creativa para continuar tu aprendizaje." },
@@ -14,6 +14,6 @@ export const Route = createFileRoute("/login")({
   component: Login,
 });
 function Login() {
-  const { curso } = Route.useSearch();
-  return <AuthAccessForm curso={curso} />;
+  const { curso, destino } = Route.useSearch();
+  return <AuthAccessForm curso={curso} destino={destino} />;
 }

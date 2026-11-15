@@ -2,7 +2,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { RequireAuth, RequireLessonAccess } from "@/components/site/AuthGuard";
+import { EnlacePanel, RequireAuth, RequireLessonAccess } from "@/components/site/AuthGuard";
 import { comprobarAccesoLeccion } from "@/lib/lesson-access";
 
 const authState = vi.hoisted(() => ({ current: null as unknown }));
@@ -16,8 +16,12 @@ vi.mock("@tanstack/react-router", async (importOriginal) => {
   const actual = await importOriginal<typeof import("@tanstack/react-router")>();
   return {
     ...actual,
-    Link: ({ children }: { children: ReactNode }) => <span>{children}</span>,
-    Navigate: ({ to }: { to: string }) => <div data-testid="redirect">{to}</div>,
+    Link: ({ to, children }: { to: string; children: ReactNode }) => <a href={to}>{children}</a>,
+    Navigate: ({ to, search }: { to: string; search?: unknown }) => (
+      <div data-testid="redirect" data-search={JSON.stringify(search ?? {})}>
+        {to}
+      </div>
+    ),
   };
 });
 
@@ -90,6 +94,88 @@ describe("RequireAuth", () => {
     render(<RequireAuth adminOnly><div data-testid="protegido" /></RequireAuth>);
     expect(screen.getByTestId("protegido")).toBeInTheDocument();
   });
+
+  it("asks to return to the requested lesson after login without a session", () => {
+    authState.current = { ...estadoAuth(), session: null, user: null, perfil: null };
+    render(
+      <RequireAuth curso="identidad-visual">
+        <div data-testid="protegido" />
+      </RequireAuth>,
+    );
+    const redirect = screen.getByTestId("redirect");
+    expect(redirect).toHaveTextContent("/login");
+    expect(JSON.parse(redirect.dataset["search"] ?? "")).toEqual({
+      curso: "identidad-visual",
+      destino: "leccion",
+    });
+    expect(screen.queryByTestId("protegido")).not.toBeInTheDocument();
+  });
+
+  it("redirects panel routes to login without any destination", () => {
+    authState.current = { ...estadoAuth(), session: null, user: null, perfil: null };
+    render(
+      <RequireAuth adminOnly>
+        <div data-testid="protegido" />
+      </RequireAuth>,
+    );
+    expect(JSON.parse(screen.getByTestId("redirect").dataset["search"] ?? "")).toEqual({});
+  });
+});
+
+describe("EnlacePanel", () => {
+  it("links an administrator to administration", () => {
+    authState.current = estadoAuth({ role: "admin" });
+    render(<EnlacePanel>Volver al panel</EnlacePanel>);
+    expect(screen.getByRole("link", { name: "Volver al panel" })).toHaveAttribute("href", "/admin");
+  });
+
+  it("links a student to the student dashboard", () => {
+    authState.current = estadoAuth({ role: "student" });
+    render(<EnlacePanel>Volver al panel</EnlacePanel>);
+    expect(screen.getByRole("link", { name: "Volver al panel" })).toHaveAttribute(
+      "href",
+      "/alumno",
+    );
+  });
+
+  it("ignores an admin role injected into user metadata", () => {
+    authState.current = {
+      ...estadoAuth({ role: "student" }),
+      session: { user: { id: "usuario-actual", user_metadata: { role: "admin" } } },
+      user: { id: "usuario-actual", user_metadata: { role: "admin" } },
+    };
+    render(<EnlacePanel>Volver al panel</EnlacePanel>);
+    expect(screen.getByRole("link", { name: "Volver al panel" })).toHaveAttribute(
+      "href",
+      "/alumno",
+    );
+  });
+
+  it.each([
+    ["the session is loading", { cargando: true }],
+    ["the profile is loading", { cargandoPerfil: true }],
+    ["the profile failed", { errorPerfil: "fallo simulado" }],
+  ])("does not guess a panel while %s", (_caso, estado) => {
+    authState.current = estadoAuth({ role: "admin", ...estado });
+    render(<EnlacePanel>Volver al panel</EnlacePanel>);
+    expect(screen.queryByRole("link")).not.toBeInTheDocument();
+  });
+
+  it("does not use a cached profile from another account", () => {
+    authState.current = estadoAuth({
+      userId: "alumno-nuevo",
+      profileId: "admin-anterior",
+      role: "admin",
+    });
+    render(<EnlacePanel>Volver al panel</EnlacePanel>);
+    expect(screen.queryByRole("link")).not.toBeInTheDocument();
+  });
+
+  it("does not render without a session or profile", () => {
+    authState.current = { ...estadoAuth(), session: null, user: null, perfil: null };
+    render(<EnlacePanel>Volver al panel</EnlacePanel>);
+    expect(screen.queryByRole("link")).not.toBeInTheDocument();
+  });
 });
 
 describe("RequireLessonAccess", () => {
@@ -129,6 +215,36 @@ describe("RequireLessonAccess", () => {
     vi.mocked(comprobarAccesoLeccion).mockResolvedValue("permitir");
     renderWithQuery(<RequireLessonAccess slug="identidad-visual"><div data-testid="leccion" /></RequireLessonAccess>);
     expect(await screen.findByTestId("leccion")).toBeInTheDocument();
+  });
+
+  it("sends an administrator back to administration from an unavailable course", async () => {
+    authState.current = estadoAuth({ role: "admin" });
+    vi.mocked(comprobarAccesoLeccion).mockResolvedValue("no-encontrado");
+    renderWithQuery(
+      <RequireLessonAccess slug="no-existe">
+        <div data-testid="leccion" />
+      </RequireLessonAccess>,
+    );
+    expect(await screen.findByRole("link", { name: "Volver al panel" })).toHaveAttribute(
+      "href",
+      "/admin",
+    );
+    expect(screen.queryByTestId("leccion")).not.toBeInTheDocument();
+  });
+
+  it("sends a student back to the student dashboard when enrollment is denied", async () => {
+    authState.current = estadoAuth({ role: "student" });
+    vi.mocked(comprobarAccesoLeccion).mockResolvedValue("denegar");
+    renderWithQuery(
+      <RequireLessonAccess slug="packaging-creativo">
+        <div data-testid="leccion" />
+      </RequireLessonAccess>,
+    );
+    expect(await screen.findByRole("link", { name: "Volver al panel" })).toHaveAttribute(
+      "href",
+      "/alumno",
+    );
+    expect(screen.queryByTestId("leccion")).not.toBeInTheDocument();
   });
 
   it("does not use a previous admin profile to authorize a different account", () => {

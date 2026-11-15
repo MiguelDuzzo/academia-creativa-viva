@@ -17,7 +17,8 @@
 
 ## Authentication and demo learning architecture
 - Login and registration share `AuthAccessForm` and Zod validation; Supabase Auth owns credentials, sessions and email confirmation, while passwords never enter application stores or logs.
+- Credential forms must not allow native HTML submission before React hydrates: credential inputs have no `name` (values are read by `id`) and the submit button stays disabled until hydration; this keeps credentials out of URLs, request bodies and server logs.
 - `AuthProvider` owns the single auth-state listener and reads `profiles` outside auth callbacks; the persisted profile is the only authority for display name and role.
-- Access routes carry only a validated course slug in search parameters; this preserves the originating course without arbitrary redirect destinations.
+- Access routes carry only a validated course slug in search parameters, plus on `/login` the fixed `destino=leccion` value that returns to that course's lesson after sign-in; this preserves the originating course without arbitrary redirect destinations, and the destination never grants access because the lesson guards re-check role and enrollment.
 - Protected routes disable SSR and render through `RequireAuth`; `/admin` additionally requires the persisted `admin` role, while lessons require `RequireLessonAccess` against Supabase courses and enrollments before mounting mock learning content.
 - Demo enrolments use published course IDs in a deduplicated in-memory store with a stable seeded SSR snapshot; the student dashboard derives its courses and metrics from these IDs and shared completion state, but they never grant lesson access.

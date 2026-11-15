@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { loginSchema, registroSchema, validarOrigenAcceso } from "@/lib/demo-access";
+import {
+  loginSchema,
+  registroSchema,
+  validarAccesoLogin,
+  validarOrigenAcceso,
+} from "@/lib/demo-access";
 
 const registro = { nombre: "Alumna Demo", email: "alumna@ejemplo.es", password: "inventada123", confirmacion: "inventada123", condiciones: true };
 
@@ -36,5 +41,55 @@ describe("Authentication form validation", () => {
     expect(validarOrigenAcceso({ curso: "ilustracion-personajes" })).toEqual({ curso: "ilustracion-personajes" });
     expect(validarOrigenAcceso({ curso: "https://example.com", redirect: "https://example.com" })).toEqual({});
     expect(validarOrigenAcceso({})).toEqual({});
+  });
+  it("ignores a lesson destination on registration", () => {
+    expect(validarOrigenAcceso({ curso: "identidad-visual", destino: "leccion" })).toEqual({
+      curso: "identidad-visual",
+    });
+  });
+});
+
+describe("Login destination validation", () => {
+  it("keeps the fixed lesson destination for a known course", () => {
+    expect(validarAccesoLogin({ curso: "identidad-visual", destino: "leccion" })).toEqual({
+      curso: "identidad-visual",
+      destino: "leccion",
+    });
+  });
+  it("keeps the course context without a destination", () => {
+    expect(validarAccesoLogin({ curso: "identidad-visual" })).toEqual({
+      curso: "identidad-visual",
+    });
+  });
+  it("drops the destination without a known course", () => {
+    expect(validarAccesoLogin({ destino: "leccion" })).toEqual({});
+    expect(validarAccesoLogin({ curso: "no-existe", destino: "leccion" })).toEqual({});
+    expect(validarAccesoLogin({ curso: "../admin", destino: "leccion" })).toEqual({});
+  });
+  it.each([
+    "https://example.com",
+    "//example.com",
+    "/admin",
+    "/alumno/leccion?curso=identidad-visual",
+    "javascript:alert(1)",
+    "LECCION",
+    " leccion",
+    "admin",
+  ])("never accepts %s as a destination", (destino) => {
+    expect(validarAccesoLogin({ curso: "identidad-visual", destino })).toEqual({
+      curso: "identidad-visual",
+    });
+  });
+  it("ignores non-string destinations and unrelated redirect parameters", () => {
+    expect(validarAccesoLogin({ curso: "identidad-visual", destino: ["leccion"] })).toEqual({
+      curso: "identidad-visual",
+    });
+    expect(
+      validarAccesoLogin({
+        curso: "identidad-visual",
+        redirect: "https://example.com",
+        next: "/admin",
+      }),
+    ).toEqual({ curso: "identidad-visual" });
   });
 });

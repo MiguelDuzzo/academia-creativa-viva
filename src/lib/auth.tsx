@@ -154,7 +154,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const cerrarSesion = useCallback(async () => {
     await queryClient.cancelQueries();
     queryClient.clear();
-    const { error } = await supabase.auth.signOut();
+    // Solo cierra la sesión de este dispositivo; las demás sesiones de la cuenta siguen activas.
+    const { error } = await supabase.auth.signOut({ scope: "local" });
     if (error) throw error;
     eventoSesion.current += 1;
     aplicarSesion(null);
