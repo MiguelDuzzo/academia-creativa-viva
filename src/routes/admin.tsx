@@ -140,7 +140,7 @@ function Admin() {
         <div className="space-y-10 px-5 py-8 md:px-10 md:py-10">
           <header className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
             <div>
-              <p className="eyebrow mb-2 text-coral">{esAdmin ? "Administración · Laura Martínez" : "Soporte · Sara"}</p>
+              <p className="eyebrow acento mb-2 text-foreground">{esAdmin ? "Administración · Laura Martínez" : "Soporte · Sara"}</p>
               <h1 className="text-4xl font-light md:text-5xl">{seccion === "resumen" ? <>Buenos días, <em>{esAdmin ? "Laura" : "Sara"}</em>.</> : secciones.find((s) => s.id === seccion)!.label}</h1>
             </div>
             <DemoTag>Datos ficticios · Sin seguridad real</DemoTag>
@@ -150,7 +150,7 @@ function Admin() {
             <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
               {[["2.400", "Alumnos", "bg-card"], ["12", "Cursos", "bg-lavender"], [formatEuro(180000), "Facturación anual de referencia", "bg-coral/25"], ["68 %", "Progreso promedio simulado", "bg-card"]].map(([n, l, bg]) => (
                 <div key={l} className={cn("relative rounded-3xl border p-6", bg)}>
-                  <span className="eyebrow absolute right-4 top-4 text-[0.6rem] text-muted-foreground">Demo</span>
+                  <span className="eyebrow absolute right-4 top-4 text-muted-foreground">Demo</span>
                   <p className="font-display text-4xl">{n}</p>
                   <p className="mt-1 text-sm text-muted-foreground">{l}</p>
                 </div>
@@ -280,7 +280,7 @@ function Admin() {
                   <span className="text-sm text-muted-foreground">Progreso medio {sel.progreso}%</span>
                 </div>
                 <div>
-                  <p className="eyebrow mb-3 text-coral">Permisos por curso</p>
+                  <p className="eyebrow acento mb-3 text-foreground">Permisos por curso</p>
                   <ul className="space-y-2">
                     {cursos.filter((c) => c.estado === "Publicado").map((c) => {
                       const tiene = sel.cursos.includes(c.slug);

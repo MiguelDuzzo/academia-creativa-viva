@@ -26,7 +26,7 @@ Referencia visual en la ruta `/sistema-diseno` (`src/routes/sistema-diseno.tsx`,
 | Pruebas | `src/test/sistema-diseno.test.tsx` |
 | Fuentes | Fontsource (`@fontsource-variable/fraunces` y `manrope`), enlazadas en `src/routes/__root.tsx`; no se usa Google Fonts |
 
-Fase 1: las pantallas existentes y las variables de shadcn (`--primary`, `--muted-foreground`, etc.) no han cambiado todavía. Las pantallas se migran a estos componentes en la fase 2; hasta entonces conviven ambos sistemas.
+Fase 2 (en curso): las variables de shadcn ya heredan el sistema: `--primary` es coral con texto tinta, `--ring` es tinta, `--input` es piedra-500, `--border` es piedra-300, `--muted-foreground` es piedra-700 y `--destructive` es coral-700. Por eso `bg-primary` ya **no** significa tinta: para superficies oscuras usa `bg-tinta-900` y `text-marfil-100`. La cabecera pública (`SiteHeader`) ya usa `NavPublica`. Las pantallas se migran una a una; hasta entonces conviven los componentes antiguos (`@/components/ui`, `Brand.tsx`) con los del sistema.
 
 ### Colores y propósito
 

@@ -67,11 +67,14 @@ export function NavPublica({
   rutaActual,
   cuenta,
   enlaces = enlacesPublicos,
+  busquedaAcceso = {},
   menuAbiertoInicial = false,
   className,
 }: {
   rutaActual: string;
   cuenta: CuentaNavegacion;
+  /** Curso de origen que el enlace «Iniciar sesión» conserva (ya validado por quien llama). */
+  busquedaAcceso?: { curso?: string };
   enlaces?: readonly { to: RutaPublica; label: string }[];
   menuAbiertoInicial?: boolean;
   className?: string;
@@ -93,7 +96,7 @@ export function NavPublica({
             Mi panel
           </Link>
         ) : (
-          <Link to="/login" onClick={() => setAbierto(false)}>
+          <Link to="/login" search={busquedaAcceso} onClick={() => setAbierto(false)}>
             Iniciar sesión
           </Link>
         )}
@@ -102,7 +105,7 @@ export function NavPublica({
 
   return (
     <header className={cn("@container border-b border-borde-suave bg-fondo text-texto", className)}>
-      <div className="flex min-h-18 items-center justify-between gap-4 px-5 @3xl:px-10">
+      <div className="mx-auto flex min-h-18 w-full max-w-7xl items-center justify-between gap-4 px-4 @3xl:px-8">
         <Logo className="min-h-11 items-center" />
         <nav className="hidden items-center gap-1 @3xl:flex" aria-label="Principal">
           {enlaces.map((enlace) => {
@@ -134,7 +137,7 @@ export function NavPublica({
         <BotonMenu abierto={abierto} controla={idMenu} onClick={() => setAbierto(!abierto)} />
       </div>
       {abierto && (
-        <div id={idMenu} className="border-t border-borde-suave px-5 pb-6 @3xl:hidden">
+        <div id={idMenu} className="border-t border-borde-suave px-4 pb-6 @3xl:hidden">
           <nav aria-label="Principal (móvil)">
             <ul>
               {enlaces.map((enlace) => {
@@ -227,7 +230,7 @@ export function NavAlumno({
     <header
       className={cn("@container border-b border-borde-suave bg-superficie text-texto", className)}
     >
-      <div className="flex min-h-18 items-center justify-between gap-3 px-5 @3xl:px-10">
+      <div className="mx-auto flex min-h-18 w-full max-w-7xl items-center justify-between gap-3 px-4 @3xl:px-8">
         <div className="flex min-w-0 items-center gap-3">
           <Logo className="min-h-11 items-center" />
           <EtiquetaDemo className="hidden @xl:inline-flex">Área de alumno</EtiquetaDemo>
@@ -245,7 +248,7 @@ export function NavAlumno({
         </div>
       </div>
 
-      <nav className="hidden items-center gap-1 px-10 @3xl:flex" aria-label="Área de alumno">
+      <nav className="mx-auto hidden w-full max-w-7xl items-center gap-1 px-8 @3xl:flex" aria-label="Área de alumno">
         {vistas.map((vista) => {
           const activa = vista.id === vistaActiva;
           return (
@@ -278,7 +281,7 @@ export function NavAlumno({
       </nav>
 
       {abierto && (
-        <div id={idMenu} className="border-t border-borde-suave px-5 pb-6 @3xl:hidden">
+        <div id={idMenu} className="border-t border-borde-suave px-4 pb-6 @3xl:hidden">
           <div className="py-4">
             <p className="font-sans text-16 font-semibold">{nombre}</p>
             <p className="font-sans text-14 text-texto-suave">{rol}</p>

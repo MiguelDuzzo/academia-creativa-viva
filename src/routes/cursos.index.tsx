@@ -27,7 +27,7 @@ function Cursos() {
   return (
     <SiteShell>
       <section className="container-ed pb-10 pt-16">
-        <p className="eyebrow mb-3 text-coral">Catálogo · {cursosPublicados.length} cursos de ejemplo</p>
+        <p className="eyebrow acento mb-3 text-foreground">Catálogo · {cursosPublicados.length} cursos de ejemplo</p>
         <h1 className="max-w-3xl text-5xl font-light md:text-7xl">Elige por dónde <em>empezar</em>.</h1>
         <p className="mt-4 text-sm text-muted-foreground">La academia cuenta con 12 cursos; esta muestra incluye {cursosPublicados.length} cursos ficticios publicados.</p>
         <div className="mt-10 flex flex-wrap gap-2" role="tablist">
@@ -39,7 +39,7 @@ function Cursos() {
               onClick={() => setCat(c)}
               className={cn(
                 "rounded-full border px-4 py-2 text-sm font-medium transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                cat === c ? "border-primary bg-primary text-primary-foreground" : "border-border hover:border-primary",
+                cat === c ? "border-tinta-900 bg-tinta-900 text-marfil-100" : "border-border hover:border-tinta-900",
               )}
             >
               {c}

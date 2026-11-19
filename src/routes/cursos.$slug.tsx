@@ -62,7 +62,7 @@ function Detalle() {
             <p className="max-w-2xl text-lg text-muted-foreground">{curso.descripcion}</p>
           </header>
 
-          <figure className="relative overflow-hidden rounded-[2rem] border-2 border-primary">
+          <figure className="relative overflow-hidden rounded-[2rem] border-2 border-tinta-900">
             <img src={curso.imagen} alt={`Portada ilustrada del curso ${curso.titulo}`} width={1280} height={960} className="aspect-[16/10] w-full object-cover" />
             <figcaption className="absolute bottom-4 left-4 inline-flex items-center gap-2 rounded-full bg-background/90 px-4 py-2 text-sm font-semibold backdrop-blur">
               <PlayCircle className="h-4 w-4 text-coral" /> Tráiler del curso · 1:42
@@ -140,7 +140,7 @@ function Detalle() {
 
         {/* Tarjeta de compra */}
         <aside className="lg:sticky lg:top-24 lg:self-start">
-          <div className="card-ed space-y-5 border-2 border-primary p-7 shadow-pop-lg">
+          <div className="card-ed space-y-5 border-2 border-tinta-900 p-7 shadow-pop-lg">
             <DemoTag>Precio ficticio</DemoTag>
             <p className="font-display text-5xl">{formatEuro(curso.precio)}</p>
             <p className="text-sm text-muted-foreground">Pago único · IVA incluido</p>
@@ -162,7 +162,7 @@ function Detalle() {
       </section>
 
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="rounded-3xl border-2 border-primary sm:max-w-md">
+        <DialogContent className="rounded-3xl border-2 border-tinta-900 sm:max-w-md">
           <DialogHeader className="space-y-3">
             <DemoTag className="w-fit">Simulación</DemoTag>
             <DialogTitle className="font-display text-2xl font-normal">Compra de demostración: no se realizará ningún pago</DialogTitle>

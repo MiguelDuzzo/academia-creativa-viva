@@ -52,7 +52,7 @@ function Temario({ curso, actual, onSelect }: { curso: Curso; actual: string; on
             {leccionesTotales.filter((l) => l.modulo === mi).map((l) => (
               <li key={l.id}>
                 <button onClick={() => onSelect(l.id)} className={cn("flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring", actual === l.id ? "bg-sidebar-primary text-sidebar-primary-foreground" : "hover:bg-sidebar-accent")}>
-                  <span className={cn("flex h-5 w-5 shrink-0 items-center justify-center rounded-full border", completadas.has(l.id) ? "border-transparent bg-success text-primary-foreground" : "border-current/40")}>
+                  <span className={cn("flex h-5 w-5 shrink-0 items-center justify-center rounded-full border", completadas.has(l.id) ? "border-transparent bg-success text-marfil-100" : "border-current/40")}>
                     {completadas.has(l.id) && <Check className="h-3 w-3" />}
                   </span>
                   {l.titulo}
@@ -112,19 +112,19 @@ function Leccion({ curso }: { curso: Curso }) {
         </header>
 
         <div className="mx-auto max-w-4xl space-y-8 px-5 py-8 md:px-10">
-          <div className="group relative aspect-video overflow-hidden rounded-[1.5rem] border-2 border-primary bg-primary">
+          <div className="group relative aspect-video overflow-hidden rounded-[1.5rem] border-2 border-tinta-900 bg-tinta-900">
             <img src={curso.imagen} alt="" className="h-full w-full object-cover opacity-50" />
             <button onClick={() => toast("Reproductor de demostración", { description: "En el producto final se integraría un reproductor de vídeo." })} className="absolute inset-0 flex items-center justify-center focus-visible:outline-none" aria-label="Reproducir vídeo de muestra">
               <span className="flex h-20 w-20 items-center justify-center rounded-full bg-coral shadow-pop transition-transform group-hover:scale-110"><Play className="ml-1 h-8 w-8 fill-current" /></span>
             </button>
-            <div className="absolute inset-x-0 bottom-0 flex items-center gap-3 bg-primary/80 px-5 py-3 text-xs text-primary-foreground">
-              <span>04:12</span><div className="h-1 flex-1 rounded-full bg-primary-foreground/20"><div className="h-full w-1/3 rounded-full bg-coral" /></div><span>12:30</span>
+            <div className="absolute inset-x-0 bottom-0 flex items-center gap-3 bg-tinta-900/80 px-5 py-3 text-xs text-marfil-100">
+              <span>04:12</span><div className="h-1 flex-1 rounded-full bg-marfil-100/20"><div className="h-full w-1/3 rounded-full bg-coral" /></div><span>12:30</span>
             </div>
           </div>
 
           <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
             <div>
-              <p className="eyebrow mb-2 text-coral">Lección {idx + 1} de {leccionesTotales.length}</p>
+              <p className="eyebrow acento mb-2 text-foreground">Lección {idx + 1} de {leccionesTotales.length}</p>
               <h1 className="text-3xl font-light md:text-4xl">{leccion.titulo}</h1>
             </div>
             <Button variant={hecha ? "lavender" : "coral"} onClick={marcar} className="shrink-0">
@@ -141,7 +141,7 @@ function Leccion({ curso }: { curso: Curso }) {
             <ul className="grid gap-3 sm:grid-cols-2">
               {curso.materiales.map((f) => (
                 <li key={f}>
-                  <button onClick={() => toast("Descarga simulada", { description: f })} className="card-ed flex w-full items-center gap-3 p-4 text-left text-sm transition-colors hover:border-primary">
+                  <button onClick={() => toast("Descarga simulada", { description: f })} className="card-ed flex w-full items-center gap-3 p-4 text-left text-sm transition-colors hover:border-tinta-900">
                     <FileText className="h-5 w-5 text-coral" /><span className="flex-1">{f}</span><Download className="h-4 w-4 text-muted-foreground" />
                   </button>
                 </li>

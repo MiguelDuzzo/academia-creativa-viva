@@ -9,22 +9,25 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        default: "bg-primary text-primary-foreground hover:bg-primary/90 hover:-translate-y-px",
+        // Fase 2: hereda el sistema (primario coral con texto tinta y sombra firma).
+        default:
+          "bg-primary text-primary-foreground shadow-firma hover:-translate-y-0.5 hover:shadow-firma-hover",
         destructive: "bg-destructive text-destructive-foreground hover:bg-destructive/90",
         outline:
-          "border border-primary/25 bg-transparent text-foreground hover:border-primary hover:bg-card",
+          "border-2 border-foreground bg-transparent text-foreground hover:bg-foreground hover:text-background",
         secondary: "bg-secondary text-secondary-foreground hover:bg-secondary/80",
-        ghost: "hover:bg-muted text-foreground",
-        link: "text-primary underline-offset-4 hover:underline",
+        ghost: "text-foreground hover:bg-tinta-100",
+        link: "text-foreground underline underline-offset-4",
         coral:
-          "bg-coral text-coral-foreground shadow-pop hover:-translate-y-0.5 hover:shadow-pop-lg",
+          "bg-coral text-coral-foreground shadow-firma hover:-translate-y-0.5 hover:shadow-firma-hover",
         lavender: "bg-lavender text-primary hover:bg-lavender/80",
       },
       size: {
-        default: "h-10 px-5",
-        sm: "h-8 px-3.5 text-xs",
-        lg: "h-12 px-7 text-base",
-        icon: "h-10 w-10",
+        // Objetivos táctiles de 44px como mínimo.
+        default: "min-h-11 px-6",
+        sm: "min-h-11 px-4",
+        lg: "min-h-13 px-8 text-base",
+        icon: "h-11 w-11",
       },
 
     },

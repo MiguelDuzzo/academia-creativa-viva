@@ -61,8 +61,8 @@ function Index() {
         </div>
         <div className="relative animate-rise" style={{ animationDelay: "120ms" }}>
           <div className="absolute -right-4 -top-4 h-full w-full rounded-[2rem] bg-lavender" aria-hidden />
-          <img src={hero} alt="Mesa de estudio creativo con cuaderno, lápices y muestras de color" width={1280} height={1280} className="relative aspect-square w-full rounded-[2rem] border-2 border-primary object-cover" />
-          <div className="absolute -bottom-6 -left-4 rotate-[-4deg] rounded-2xl border-2 border-primary bg-coral px-5 py-3 shadow-pop">
+          <img src={hero} alt="Mesa de estudio creativo con cuaderno, lápices y muestras de color" width={1280} height={1280} className="relative aspect-square w-full rounded-[2rem] border-2 border-tinta-900 object-cover" />
+          <div className="absolute -bottom-6 -left-4 rotate-[-4deg] rounded-2xl border-2 border-tinta-900 bg-coral px-5 py-3 shadow-pop">
             <p className="font-display text-lg italic">“Aprende haciendo.”</p>
           </div>
         </div>
@@ -73,7 +73,7 @@ function Index() {
         <div className="container-ed">
           <div className="mb-12 flex flex-col justify-between gap-4 md:flex-row md:items-end">
             <div>
-              <p className="eyebrow mb-3 text-coral">Catálogo · {cursosPublicados.length} cursos de ejemplo publicados</p>
+              <p className="eyebrow acento mb-3 text-foreground">Catálogo · {cursosPublicados.length} cursos de ejemplo publicados</p>
               <h2 className="text-4xl font-light md:text-5xl">Cursos para <em>mirar distinto</em></h2>
             </div>
             <Link to="/cursos" className="inline-flex items-center gap-2 text-sm font-semibold underline-offset-4 hover:underline">
@@ -106,12 +106,12 @@ function Index() {
 
       {/* CTA */}
       <section className="container-ed">
-        <div className="relative overflow-hidden rounded-[2rem] bg-primary px-8 py-16 text-primary-foreground md:px-16">
+        <div className="relative overflow-hidden rounded-[2rem] bg-tinta-900 px-8 py-16 text-marfil-100 md:px-16">
           <div className="absolute -right-16 -top-16 h-64 w-64 rounded-full bg-coral" aria-hidden />
           <div className="absolute -bottom-20 right-32 h-40 w-40 rounded-full bg-lavender" aria-hidden />
           <div className="relative max-w-2xl space-y-6">
             <h2 className="text-4xl font-light md:text-6xl">Empieza hoy tu <em>próximo proyecto</em>.</h2>
-            <p className="text-primary-foreground/75">Elige un curso, abre tu cuaderno y deja que la curiosidad haga el resto.</p>
+            <p className="text-marfil-100/75">Elige un curso, abre tu cuaderno y deja que la curiosidad haga el resto.</p>
             <Button variant="coral" size="lg" asChild>
               <Link to="/cursos/$slug" params={{ slug: "identidad-visual" }}>Ver curso destacado <ArrowRight /></Link>
             </Button>

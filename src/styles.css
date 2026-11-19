@@ -138,13 +138,14 @@
 }
 
 :root {
-  --radius: 0.875rem;
-  --ivory: oklch(0.972 0.008 85);
-  --ink: oklch(0.285 0.058 281);
-  --coral: oklch(0.72 0.148 33);
-  --coral-foreground: oklch(0.285 0.058 281);
-  --lavender: oklch(0.882 0.06 296);
-  --stone: oklch(0.935 0.007 85);
+  /* Fase 2: las variables de shadcn heredan el sistema de diseño (ver CLAUDE.md). */
+  --radius: 0.75rem; /* 12px: campos; rounded-2xl = 20px (tarjetas) */
+  --ivory: var(--color-marfil-100);
+  --ink: var(--color-tinta-900);
+  --coral: var(--color-coral-500);
+  --coral-foreground: var(--color-tinta-900);
+  --lavender: var(--color-lavanda-300);
+  --stone: var(--color-piedra-300);
   --success: oklch(0.49 0.11 160);
 
   --background: var(--ivory);
@@ -153,19 +154,19 @@
   --card-foreground: var(--ink);
   --popover: oklch(1 0 0);
   --popover-foreground: var(--ink);
-  --primary: var(--ink);
-  --primary-foreground: var(--ivory);
+  --primary: var(--color-coral-500);
+  --primary-foreground: var(--color-tinta-900);
   --secondary: var(--stone);
   --secondary-foreground: var(--ink);
   --muted: var(--stone);
-  --muted-foreground: oklch(0.5 0.03 281);
+  --muted-foreground: var(--color-piedra-700);
   --accent: var(--lavender);
   --accent-foreground: var(--ink);
-  --destructive: oklch(0.55 0.2 27);
-  --destructive-foreground: oklch(0.98 0 0);
-  --border: oklch(0.89 0.01 85);
-  --input: oklch(0.87 0.012 85);
-  --ring: var(--coral);
+  --destructive: var(--color-coral-700);
+  --destructive-foreground: var(--color-marfil-50);
+  --border: var(--color-piedra-300); /* bordes decorativos */
+  --input: var(--color-piedra-500); /* bordes de controles (3:1) */
+  --ring: var(--color-tinta-900); /* contorno de foco */
   --chart-1: var(--coral);
   --chart-2: var(--ink);
   --chart-3: var(--lavender);
@@ -211,28 +212,48 @@
   }
 }
 
+/* Márgenes laterales en la escala de 4: 16px en móvil, 32px desde tableta. */
 @utility container-ed {
   width: 100%;
   max-width: 1280px;
   margin-inline: auto;
-  padding-inline: 1.25rem;
+  padding-inline: 1rem;
   @media (min-width: 768px) {
-    padding-inline: 2.5rem;
+    padding-inline: 2rem;
   }
 }
 
+/* Rótulo heredado: misma tipografía que `rotulo` (12px). El color lo pone cada uso, siempre
+ * tinta, piedra oscura o marfil sobre tinta; nunca coral. */
 @utility eyebrow {
   font-family: var(--font-sans);
-  font-size: 0.72rem;
+  font-size: var(--text-12);
   font-weight: 700;
-  letter-spacing: 0.16em;
+  line-height: 1.4;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
 }
 
+/* Acento coral decorativo delante de un rótulo (línea de 24px). */
+@utility acento {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  &::before {
+    content: "";
+    flex-shrink: 0;
+    width: 1.5rem;
+    height: 2px;
+    border-radius: 9999px;
+    background: var(--color-coral-500);
+  }
+}
+
+/* Tarjeta heredada: mismo radio único (20px) y borde decorativo que las del sistema. */
 @utility card-ed {
   background: var(--card);
   border: 1px solid var(--border);
-  border-radius: calc(var(--radius) + 6px);
+  border-radius: var(--radius-tarjeta);
 }
 
 @utility lift {

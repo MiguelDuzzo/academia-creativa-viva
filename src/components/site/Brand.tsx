@@ -7,10 +7,10 @@ import { ArrowUpRight } from "lucide-react";
 export function Logo({ className, light }: { className?: string; light?: boolean }) {
   return (
     <Link to="/" className={cn("group inline-flex items-baseline gap-1.5 leading-none", className)} aria-label="Academia Creativa, inicio">
-      <span className={cn("font-display text-[1.35rem] font-semibold italic", light ? "text-primary-foreground" : "text-foreground")}>
+      <span className={cn("font-display text-[1.35rem] font-semibold italic", light ? "text-marfil-100" : "text-foreground")}>
         Academia
       </span>
-      <span className={cn("font-display text-[1.35rem] font-light", light ? "text-primary-foreground" : "text-foreground")}>
+      <span className={cn("font-display text-[1.35rem] font-light", light ? "text-marfil-100" : "text-foreground")}>
         Creativa
       </span>
       <span className="inline-block h-2 w-2 translate-y-[-2px] rounded-full bg-coral transition-transform group-hover:scale-150" />
@@ -20,7 +20,7 @@ export function Logo({ className, light }: { className?: string; light?: boolean
 
 export function DemoTag({ children = "Datos ficticios", className }: { children?: React.ReactNode; className?: string }) {
   return (
-    <span className={cn("eyebrow inline-flex items-center gap-1.5 rounded-full border border-dashed border-coral/70 bg-coral/10 px-2.5 py-1 text-[0.62rem] text-foreground", className)}>
+    <span className={cn("eyebrow inline-flex items-center gap-1.5 rounded-full border border-dashed border-coral/70 bg-coral/10 px-2.5 py-1 text-foreground", className)}>
       <span className="h-1.5 w-1.5 rounded-full bg-coral" />
       {children}
     </span>
@@ -31,7 +31,7 @@ const pillTone: Record<string, string> = {
   Branding: "bg-coral/20",
   Ilustración: "bg-lavender",
   Diseño: "bg-stone",
-  Herramientas: "bg-primary text-primary-foreground",
+  Herramientas: "bg-tinta-900 text-marfil-100",
 };
 
 export function Pill({ children, className }: { children: string; className?: string }) {

@@ -22,7 +22,7 @@ function Sobre() {
     <SiteShell>
       <section className="container-ed grid gap-12 pt-16 lg:grid-cols-2 lg:items-center">
         <div className="space-y-6">
-          <p className="eyebrow text-coral">Sobre la academia</p>
+          <p className="eyebrow acento text-foreground">Sobre la academia</p>
           <h1 className="text-5xl font-light leading-tight md:text-6xl">Un estudio pequeño con <em>una comunidad grande</em>.</h1>
           <p className="text-lg leading-relaxed text-muted-foreground">
             Academia Creativa nace en España para acercar el oficio del diseño a quien quiere crear con criterio. Hoy somos 12 cursos y más de 2.400 alumnos.
@@ -33,7 +33,7 @@ function Sobre() {
           </div>
           <Button variant="coral" size="lg" asChild><Link to="/cursos">Ver cursos</Link></Button>
         </div>
-        <img src={ilustracion} alt="Ilustración de una mano pintando un personaje" width={1280} height={960} className="rounded-[2rem] border-2 border-primary" />
+        <img src={ilustracion} alt="Ilustración de una mano pintando un personaje" width={1280} height={960} className="rounded-[2rem] border-2 border-tinta-900" />
       </section>
     </SiteShell>
   );

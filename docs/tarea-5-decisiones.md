@@ -103,3 +103,39 @@ Todos tienen los estados de pasar el ratón, foco, deshabilitado y cargando. Mie
 - Adaptar las pantallas y conectar la navegación nueva a la sesión real (fase 2).
 - Retirar el verde de «Completado» y «Activo».
 - Revisar los botones deshabilitados: las normas de accesibilidad no exigen contraste para ellos, pero conviene que se entienda por qué no se pueden pulsar.
+
+## Fase 2 · Aplicar el sistema a las pantallas
+
+### Bloque 1 · Cambios globales
+
+**Los componentes antiguos heredan el sistema.** La web usa una librería de componentes (shadcn/ui) con sus propios colores de base. Los hemos conectado al sistema:
+
+- La acción principal pasa a coral con texto tinta.
+- El contorno de foco pasa a tinta.
+- Los bordes de los campos pasan a piedra de borde.
+- Los textos secundarios pasan a piedra oscura.
+- Los errores pasan a coral oscuro.
+
+Así, todas las pantallas dan un primer paso hacia el sistema aunque todavía no se hayan migrado una a una.
+
+**Lo oscuro sigue siendo oscuro.** Antes, «primario» significaba azul tinta en muchos sitios, como el bloque «Continuar aprendiendo» del alumno, el reproductor de la lección o la llamada final de la portada. Al pasar el primario a coral, esas zonas se habrían vuelto coral. Las hemos marcado expresamente como tinta para que se vean igual que antes.
+
+**Los botones antiguos se parecen ya a los nuevos.** El botón principal lleva la sombra firma. El botón de borde pasa a borde tinta que se rellena al pasar el ratón. Todos miden al menos 44 px de alto.
+
+**Una sola cabecera.** La cabecera pública es ahora la del sistema:
+- Enlaces en Manrope, con la página actual marcada en negrita y una línea coral decorativa.
+- Botón coral «Explorar cursos».
+- En el móvil, un menú desplegable con opciones grandes.
+
+Funciona exactamente igual que antes: «Iniciar sesión» recuerda el curso desde el que se llega y «Mi panel» lleva al panel que corresponde a cada perfil.
+
+**Un pie coherente.** El pie mantiene su fondo tinta, ahora con los tonos del sistema:
+- Los títulos de columna son rótulos en marfil con la línea coral decorativa (antes eran texto coral).
+- Los enlaces son más fáciles de pulsar en el móvil.
+- No hay textos por debajo de 14 px.
+
+**Rótulos sin coral.** Todos los rótulos en mayúsculas («LUNES, 26 DE OCTUBRE», «CATÁLOGO · 5 CURSOS», «CONTINUAR APRENDIENDO»…) pasan a tinta, o a marfil sobre fondo oscuro, con una línea coral delante. Así el coral oscuro queda libre para los errores. Las etiquetas «DEMO» suben a 12 px.
+
+**Medidas en la escala.** Los márgenes laterales de las páginas pasan a 16 px en el móvil y 32 px en pantallas grandes, en lugar de 20 y 40 px. Las tarjetas antiguas adoptan el radio único de 20 px.
+
+**Pendiente en otras pantallas.** En la lección conviven ahora dos botones coral, «Marcar como completada» y «Siguiente». Lo resolveremos al migrar esa pantalla, dejando un solo botón principal. Lo mismo ocurre con los filtros del catálogo, las migas de pan de la ficha y los enlaces pequeños de los formularios de acceso, que aún no llegan a 44 px.

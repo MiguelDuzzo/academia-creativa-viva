@@ -97,7 +97,7 @@ function Alumno() {
         {vista === "aprendizaje" && (
           <>
             <section className="animate-rise">
-              <p className="eyebrow mb-2 text-coral">Lunes, 26 de octubre</p>
+              <p className="eyebrow acento mb-2 text-foreground">Lunes, 26 de octubre</p>
               <h1 className="text-4xl font-light md:text-6xl break-words">Hola, <em>{nombre}</em>. Sigamos creando.</h1>
             </section>
 
@@ -110,16 +110,16 @@ function Alumno() {
               ))}
             </section>
 
-            {destacado && siguiente && <section className="grid overflow-hidden rounded-[2rem] border-2 border-primary bg-primary text-primary-foreground md:grid-cols-[1fr_1.1fr]">
+            {destacado && siguiente && <section className="grid overflow-hidden rounded-[2rem] border-2 border-tinta-900 bg-tinta-900 text-marfil-100 md:grid-cols-[1fr_1.1fr]">
               <img src={destacado.curso.imagen} alt="" className="h-56 w-full object-cover md:h-full" />
               <div className="space-y-5 p-8 md:p-10">
-                <p className="eyebrow text-coral">Continuar aprendiendo</p>
+                <p className="eyebrow acento text-marfil-100">Continuar aprendiendo</p>
                 <h2 className="text-3xl font-light">{destacado.curso.titulo}</h2>
                 <div className="space-y-2">
                   <div className="flex justify-between text-sm"><span>Progreso del curso</span><span className="font-semibold">{progreso} %</span></div>
-                  <ProgressBar value={progreso} className="bg-primary-foreground/15" />
+                  <ProgressBar value={progreso} className="bg-marfil-100/15" />
                 </div>
-                <p className="text-sm text-primary-foreground/70">Siguiente lección: <span className="text-primary-foreground">{siguiente.titulo}</span></p>
+                <p className="text-sm text-marfil-100/70">Siguiente lección: <span className="text-marfil-100">{siguiente.titulo}</span></p>
                 <Button variant="coral" size="lg" asChild>
                   <Link to="/alumno/leccion" search={{ curso: destacado.curso.slug }}><PlayCircle /> Continuar lección</Link>
                 </Button>
