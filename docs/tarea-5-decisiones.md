@@ -176,3 +176,19 @@ Hemos mantenido la composición, los textos y el tono editorial. Solo cambia el 
 **Llamada final legible en el móvil.** El gran círculo coral decorativo quedaba detrás del titular y del texto. El marfil sobre coral no se lee bien, así que en el móvil el círculo es pequeño y queda en la esquina, y el círculo lavanda solo aparece en pantallas grandes. Además, sobre el fondo tinta el contorno de foco del botón pasa a marfil para que se vea al navegar con el teclado.
 
 **Ajuste tras la revisión: 96 px entre secciones en pantallas grandes.** Con 64 px la portada se sentía apretada en el ordenador. Añadimos un único paso más a la escala, 96 px, reservado para separar las grandes secciones de una página en pantallas anchas. En el móvil la separación sigue siendo de 64 px, porque allí cada píxel de pantalla cuenta. No se usa dentro de tarjetas ni componentes, para que la regla siga siendo sencilla. El pie de todas las páginas también se separa 96 px del contenido en pantallas grandes.
+
+### Bloque 3 · Catálogo
+
+**Filtros más fáciles de tocar y de entender.**
+- Los botones de categoría pasan de 38 a 44 px de alto.
+- El filtro activo se distingue de tres formas a la vez: fondo tinta, texto marfil y un icono de check. Así no depende solo del color.
+- Los inactivos llevan un borde con contraste suficiente (3:1) para que se vea que son botones.
+- Para los lectores de pantalla, cada filtro anuncia si está pulsado o no. Antes se presentaban como pestañas, aunque no lo eran.
+
+**Tarjetas del sistema y cuadrícula adaptable.** Los cursos usan la tarjeta del sistema, igual que en la portada. Se muestran en una columna en el móvil, dos en tableta y tres en ordenador. Antes pasaban a dos columnas ya en móviles grandes, donde quedaban estrechas.
+
+**Títulos en la escala.** El título «Elige por dónde empezar» pasa de 72 px a 44 px (32 px en el móvil), como el resto de títulos de página. El rótulo del catálogo usa el estilo tinta con línea coral.
+
+**Medidas en la escala.** Los espacios del encabezado pasan a valores de la escala (32 y 48–64 px) en lugar de 40 px.
+
+**Pendiente para la fase 3.** El caso «ningún curso coincide con el filtro» no se ha diseñado todavía.
