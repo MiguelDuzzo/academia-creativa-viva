@@ -1,0 +1,105 @@
+# Tarea 5 · Decisiones de diseño
+
+Registro de las decisiones del sistema de diseño de Academia Creativa y su motivo, en lenguaje claro. Se amplía en cada fase.
+
+## Fase 1 · Sistema de diseño
+
+### Punto de partida
+
+Revisando las capturas del estado actual encontramos varias incoherencias:
+
+- Dos colores distintos para la acción principal: el botón «Explorar cursos» era azul tinta y «Comprar» era coral.
+- Cinco radios de esquina distintos en las tarjetas.
+- Botones de tres alturas, algunas demasiado pequeñas para tocarlas con el dedo.
+- Textos pequeños en coral que apenas se leían.
+- En el móvil, el menú del alumno cortaba «Mi perfil» y escondía «Cerrar sesión».
+
+### Cómo hemos trabajado
+
+- **Primero el sistema, después las pantallas.** En esta fase creamos las piezas nuevas y una página de muestra (`/sistema-diseno`) sin tocar las pantallas existentes. Así el cambio se puede revisar con calma y no rompe nada. Las pantallas se adaptan en la fase 2.
+- **Los colores de referencia son los hex exactos de la marca**: marfil #F8F5EF, tinta #252746, coral #F47A67, lavanda #DDD4FA y piedra #ECEAE5. Los valores que usaba el prototipo se desviaban ligeramente.
+
+### El color
+
+**Cada color tiene una función**, para que la persona usuaria aprenda qué significa cada uno:
+
+- **Marfil**: el fondo de todo; las tarjetas y los campos van en blanco para destacar un poco.
+- **Tinta**: el texto, la navegación y los botones secundarios.
+- **Coral**: lo que queremos que se pulse, sobre todo comprar. También es el acento de la marca.
+- **Lavanda**: el progreso, las etiquetas y lo que está seleccionado.
+- **Piedra**: los bordes, los textos secundarios, lo deshabilitado y las zonas que se están cargando.
+
+**Variantes oscuras en lugar de colores nuevos.** El coral, la lavanda y la piedra son colores claros. Como texto, borde o barra sobre marfil no se leen bien y no cumplen la norma de accesibilidad WCAG AA. En vez de añadir colores, usamos un tono más oscuro del mismo color:
+
+- **Coral oscuro** (#B03A26) para los errores.
+- **Lavanda oscura** (#5E4FA6) para el progreso.
+- **Piedra oscura** (#6B6A66) para los textos secundarios.
+- **Piedra de borde** (#8F8B84) para los bordes de los campos.
+
+La paleta sigue siendo de cinco colores.
+
+**El error no es un sexto color.** Se muestra con coral oscuro y siempre acompañado de un icono y de un texto que explica qué pasa. Así lo entiende también quien no distingue bien los colores.
+
+**El coral oscuro es exclusivo de los errores.** Los rótulos en mayúsculas, como «CONTINUAR APRENDIENDO» o la fecha del panel, pasan a tinta o piedra oscura. El coral solo aparece a su lado como una pequeña línea o un punto decorativo. Así un rótulo nunca se confunde con un aviso de error.
+
+**El texto del botón coral es tinta, no blanco.** El blanco sobre coral se lee mal: tiene un contraste de 2,5 a 1 y el mínimo es 4,5 a 1. Con tinta sobre coral llegamos a 5,4 a 1.
+
+**El progreso es lavanda.** La barra se rellena en lavanda oscura sobre una pista lavanda muy clara, con un contraste de 5,6 a 1. La lavanda base sola apenas se distinguía del fondo (1,4 a 1).
+
+**Adiós al verde.** «Completado» se mostrará en lavanda oscura con un icono de check y la palabra «Completado». El verde que usaba el prototipo era un sexto color sin función en la marca. En esta fase queda anotado como «a retirar» y se quitará al adaptar las pantallas.
+
+**Bordes con contraste suficiente.** Los bordes de los campos de formulario pasan a piedra de borde (3,1 a 1 sobre marfil), para que se vea dónde escribir. Los bordes de las tarjetas pueden seguir siendo suaves porque son decorativos.
+
+**El foco se ve siempre.** Cuando se navega con el teclado, el elemento activo se rodea con un contorno tinta. Antes era coral, que no se distinguía bien sobre el fondo claro.
+
+### La tipografía
+
+**Fraunces es la voz de la marca.** La usamos en los titulares (display, H1, H2 y H3), el logo, el precio destacado de la ficha de curso y las cifras grandes de las métricas.
+
+**Manrope para toda la interfaz**: menús (también el del móvil), botones, formularios, etiquetas y texto. Es más legible en tamaños pequeños.
+
+**Una escala corta**: 14, 16, 20, 24, 32 y 44 px, más un tamaño especial de 64 px (40 px en el móvil) solo para el gran titular de la portada. En el móvil, los títulos H1 y H2 se reducen para que no ocupen media pantalla.
+
+**Nada por debajo de 12 px.** Las etiquetas como «DEMO» medían unos 10 px. Ahora miden 12 px como mínimo, en mayúsculas y con espaciado.
+
+**Fuentes servidas por la propia web.** Antes se descargaban de Google Fonts. Ahora se sirven desde nuestro proyecto: carga más rápida y ninguna petición a un tercero, algo relevante para la privacidad de quien visita la web en Europa.
+
+### Formas y tamaños
+
+**Los botones mantienen la forma de píldora**, que ya es reconocible en la marca, con una altura mínima de 44 px. Es el tamaño recomendado para pulsar con el dedo sin errores.
+
+**La sombra desplazada es la firma del botón principal.** Solo el botón coral la lleva, así se reconoce de un vistazo cuál es la acción importante.
+
+**Campos con esquinas de 12 px y tarjetas con un único radio de 20 px.** El radio de 20 px sustituye a los cinco radios distintos que convivían en las pantallas.
+
+**Campos de 48 px de alto con letra de 16 px.** Con letra más pequeña, el iPhone amplía la pantalla al escribir y descoloca la página.
+
+**Espacios en múltiplos de 4**: 4, 8, 12, 16, 24, 32, 48 y 64 px. Una regla simple que da ritmo y orden a todas las pantallas.
+
+### Los componentes
+
+**Tres niveles de botón**:
+
+- **Primario**: coral, para la acción principal.
+- **Secundario**: borde tinta, para las alternativas.
+- **Terciario**: solo texto, para las acciones discretas.
+
+Todos tienen los estados de pasar el ratón, foco, deshabilitado y cargando. Mientras carga, el botón conserva su color (no parece roto) pero no admite un segundo clic.
+
+**Campos con la etiqueta siempre visible.** Cada campo lleva su texto de ayuda y su mensaje de error asociados, para que los lectores de pantalla los lean junto al campo.
+
+**Dos tarjetas**: la de curso del catálogo y la de curso en progreso, con su barra lavanda.
+
+**Navegación móvil en un menú desplegable.** Así no se cortan las opciones, «Cerrar sesión» está siempre a mano y todo se puede pulsar cómodamente.
+
+**Tres estados preparados para la fase 3**:
+
+- **Carga**: bloques de piedra con la forma del contenido.
+- **Vacío**: explica qué falta y propone el siguiente paso.
+- **Error**: explica qué ha pasado y permite reintentar.
+
+### Pendiente de revisar en próximas fases
+
+- Adaptar las pantallas y conectar la navegación nueva a la sesión real (fase 2).
+- Retirar el verde de «Completado» y «Activo».
+- Revisar los botones deshabilitados: las normas de accesibilidad no exigen contraste para ellos, pero conviene que se entienda por qué no se pueden pulsar.

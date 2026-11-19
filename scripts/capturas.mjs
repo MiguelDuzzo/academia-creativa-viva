@@ -3,6 +3,7 @@
 // Uso (con el servidor de desarrollo arrancado):
 //   node --env-file=.env.capturas.local scripts/capturas.mjs                  -> docs/capturas/antes/
 //   node --env-file=.env.capturas.local scripts/capturas.mjs docs/capturas/despues
+//   CAPTURA_RUTAS=/sistema-diseno node scripts/capturas.mjs docs/capturas/sistema-diseno
 //
 // Variables de entorno (nunca se escriben en el código ni se imprimen):
 //   CAPTURA_EMAIL / CAPTURA_PASSWORD               cuenta de alumno
@@ -20,9 +21,22 @@ const CUENTAS = {
   alumno: { email: process.env.CAPTURA_EMAIL, password: process.env.CAPTURA_PASSWORD },
   admin: { email: process.env.CAPTURA_ADMIN_EMAIL, password: process.env.CAPTURA_ADMIN_PASSWORD },
 };
-const SECRETOS = Object.values(CUENTAS).flatMap((c) => [c.email, c.password]).filter(Boolean);
+const SECRETOS = Object.values(CUENTAS)
+  .flatMap((c) => [c.email, c.password])
+  .filter(Boolean);
 
-const RUTAS = [
+// CAPTURA_RUTAS=/sistema-diseno,/cursos captura solo esas rutas públicas (sin sesión).
+const RUTAS_ELEGIDAS = (process.env.CAPTURA_RUTAS || "")
+  .split(",")
+  .map((r) => r.trim())
+  .filter(Boolean)
+  .map((ruta, i) => ({
+    n: String(i + 1).padStart(2, "0"),
+    nombre: ruta.replace(/^\/|\/$/g, "").replace(/[^a-z0-9]+/gi, "-") || "inicio",
+    ruta,
+  }));
+
+const RUTAS_TODAS = [
   { n: "01", nombre: "landing", ruta: "/" },
   { n: "02", nombre: "catalogo", ruta: "/cursos" },
   { n: "03", nombre: "curso-identidad-visual", ruta: "/cursos/identidad-visual" },
@@ -34,6 +48,7 @@ const RUTAS = [
   { n: "09", nombre: "leccion", ruta: "/alumno/leccion?curso=identidad-visual", cuenta: "alumno" },
   { n: "10", nombre: "panel-admin", ruta: "/admin", cuenta: "admin" },
 ];
+const RUTAS = RUTAS_ELEGIDAS.length ? RUTAS_ELEGIDAS : RUTAS_TODAS;
 
 const TAMANOS = {
   desktop: { viewport: { width: 1440, height: 900 } },
@@ -48,14 +63,19 @@ const TAMANOS = {
 };
 
 // Ningún mensaje de error puede mostrar credenciales.
-const limpiar = (texto) => SECRETOS.reduce((t, s) => t.split(s).join("***"), String(texto)).split("\n")[0];
+const limpiar = (texto) =>
+  SECRETOS.reduce((t, s) => t.split(s).join("***"), String(texto)).split("\n")[0];
 
 async function esperarCarga(page) {
   await page.waitForLoadState("networkidle", { timeout: 30000 }).catch(() => {});
   await page.evaluate(() => document.fonts.ready);
   // Las rutas protegidas muestran «Comprobando…» mientras validan sesión y matrícula.
   await page
-    .waitForFunction(() => !/Comprobando tu (acceso|matrícula)/.test(document.body.innerText), null, { timeout: 30000 })
+    .waitForFunction(
+      () => !/Comprobando tu (acceso|matrícula)/.test(document.body.innerText),
+      null,
+      { timeout: 30000 },
+    )
     .catch(() => {});
   await page.waitForLoadState("networkidle", { timeout: 15000 }).catch(() => {});
   await page.waitForTimeout(500);
@@ -67,7 +87,11 @@ async function iniciarSesion(page, { email, password }) {
   await page.locator("#password").fill(password);
   const boton = page.locator('form button[type="submit"]');
   await boton.waitFor({ state: "visible" });
-  await page.waitForFunction(() => !document.querySelector('form button[type="submit"]')?.disabled, null, { timeout: 30000 });
+  await page.waitForFunction(
+    () => !document.querySelector('form button[type="submit"]')?.disabled,
+    null,
+    { timeout: 30000 },
+  );
   await boton.click();
   await page.waitForURL(/\/(alumno|admin)(\/|\?|$)/, { timeout: 30000 });
 }
@@ -85,7 +109,9 @@ async function main() {
       for (const cuenta of [undefined, "alumno", "admin"]) {
         const rutas = RUTAS.filter((r) => r.cuenta === cuenta);
         if (cuenta && (!CUENTAS[cuenta].email || !CUENTAS[cuenta].password)) {
-          rutas.forEach((r) => omitidas.add(`${r.n}-${r.nombre} (faltan credenciales de ${cuenta})`));
+          rutas.forEach((r) =>
+            omitidas.add(`${r.n}-${r.nombre} (faltan credenciales de ${cuenta})`),
+          );
           continue;
         }
         const context = await browser.newContext({ ...opciones, locale: "es-ES" });
@@ -95,16 +121,27 @@ async function main() {
             try {
               await iniciarSesion(page, CUENTAS[cuenta]);
             } catch (error) {
-              rutas.forEach((r) => fallos.push(`${r.n}-${r.nombre}-${tamano}: no se pudo iniciar sesión como ${cuenta} (${limpiar(error.message)})`));
+              rutas.forEach((r) =>
+                fallos.push(
+                  `${r.n}-${r.nombre}-${tamano}: no se pudo iniciar sesión como ${cuenta} (${limpiar(error.message)})`,
+                ),
+              );
               continue;
             }
           }
           for (const r of rutas) {
             const archivo = `${r.n}-${r.nombre}-${tamano}.png`;
             try {
-              const respuesta = await page.goto(`${BASE}${r.ruta}`, { waitUntil: "load", timeout: 30000 });
+              const respuesta = await page.goto(`${BASE}${r.ruta}`, {
+                waitUntil: "load",
+                timeout: 30000,
+              });
               await esperarCarga(page);
-              await page.screenshot({ path: path.join(SALIDA, archivo), fullPage: true, animations: "disabled" });
+              await page.screenshot({
+                path: path.join(SALIDA, archivo),
+                fullPage: true,
+                animations: "disabled",
+              });
               const estado = respuesta?.status() ?? "-";
               generadas.push(`${archivo}  (HTTP ${estado}, ${new URL(page.url()).pathname})`);
             } catch (error) {

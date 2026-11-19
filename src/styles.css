@@ -9,9 +9,83 @@
  * Marfil #F8F5EF · Tinta #252746 · Coral #F47A67 · Lavanda #DDD4FA · Piedra #ECEAE5
  */
 
+/*
+ * Sistema de diseño · Tarea 5 (fase 1). Documentado en CLAUDE.md y visible en /sistema-diseno.
+ * Escalas tonales con los hex de referencia. Las variantes oscuras existen solo para cumplir
+ * WCAG AA sin añadir colores: coral-700 se reserva para errores; lavanda-700 para progreso;
+ * piedra-700 para texto secundario; piedra-500 para bordes de controles (3:1).
+ * Las variables de shadcn (más abajo) no cambian hasta la fase 2.
+ */
+@theme static {
+  --color-marfil-50: #ffffff;
+  --color-marfil-100: #f8f5ef;
+  --color-marfil-200: #f0ebe1;
+  --color-tinta-100: #e7e7ee;
+  --color-tinta-700: #3a3c5e;
+  --color-tinta-900: #252746;
+  --color-coral-50: #fdefec;
+  --color-coral-100: #fbd9d2;
+  --color-coral-500: #f47a67;
+  --color-coral-700: #b03a26;
+  --color-lavanda-100: #eee9fd;
+  --color-lavanda-300: #ddd4fa;
+  --color-lavanda-700: #5e4fa6;
+  --color-piedra-100: #f5f4f1;
+  --color-piedra-300: #eceae5;
+  --color-piedra-500: #8f8b84;
+  --color-piedra-700: #6b6a66;
+
+  /* Tokens con propósito: los componentes del sistema usan estos nombres. */
+  --color-fondo: var(--color-marfil-100);
+  --color-superficie: var(--color-marfil-50);
+  --color-superficie-alterna: var(--color-marfil-200);
+  --color-texto: var(--color-tinta-900);
+  --color-texto-suave: var(--color-piedra-700);
+  --color-accion: var(--color-coral-500);
+  --color-accion-texto: var(--color-tinta-900);
+  --color-seleccion: var(--color-lavanda-100);
+  --color-progreso: var(--color-lavanda-700);
+  --color-progreso-pista: var(--color-lavanda-100);
+  --color-borde-control: var(--color-piedra-500);
+  --color-borde-suave: var(--color-piedra-300);
+  --color-deshabilitado: var(--color-piedra-300);
+  --color-esqueleto: var(--color-piedra-300);
+  --color-error: var(--color-coral-700);
+  --color-error-fondo: var(--color-coral-50);
+  --color-foco: var(--color-tinta-900);
+
+  /* Escala tipográfica: 14 / 16 / 20 / 24 / 32 / 44, más display 64 (solo hero). */
+  --text-12: 0.75rem;
+  --text-12--line-height: 1.4;
+  --text-14: 0.875rem;
+  --text-14--line-height: 1.5;
+  --text-16: 1rem;
+  --text-16--line-height: 1.6;
+  --text-20: 1.25rem;
+  --text-20--line-height: 1.4;
+  --text-24: 1.5rem;
+  --text-24--line-height: 1.25;
+  --text-32: 2rem;
+  --text-32--line-height: 1.2;
+  --text-40: 2.5rem;
+  --text-40--line-height: 1.1;
+  --text-44: 2.75rem;
+  --text-44--line-height: 1.1;
+  --text-64: 4rem;
+  --text-64--line-height: 1.05;
+
+  /* Radios: píldora (rounded-full) en botones, 12px en campos, 20px en tarjetas. */
+  --radius-campo: 12px;
+  --radius-tarjeta: 20px;
+
+  /* Sombra desplazada: firma exclusiva del botón primario. */
+  --shadow-firma: 4px 4px 0 0 var(--color-tinta-900);
+  --shadow-firma-hover: 6px 6px 0 0 var(--color-tinta-900);
+}
+
 @theme inline {
-  --font-display: "Fraunces", Georgia, serif;
-  --font-sans: "Manrope", system-ui, sans-serif;
+  --font-display: "Fraunces Variable", Georgia, serif;
+  --font-sans: "Manrope Variable", system-ui, sans-serif;
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
@@ -190,6 +264,69 @@
   animation: rise 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
 
+/* Sistema de diseño · tipografía. Fraunces: display, H1–H3, logo, precio destacado y cifras
+ * grandes. Manrope: el resto de la interfaz. H1, H2 y display se reducen en móvil. */
+@utility texto-display {
+  font-family: var(--font-display);
+  font-size: var(--text-40);
+  font-weight: 300;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  @media (width >= 48rem) {
+    font-size: var(--text-64);
+  }
+}
+@utility texto-h1 {
+  font-family: var(--font-display);
+  font-size: var(--text-32);
+  font-weight: 300;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  @media (width >= 48rem) {
+    font-size: var(--text-44);
+  }
+}
+@utility texto-h2 {
+  font-family: var(--font-display);
+  font-size: var(--text-24);
+  font-weight: 400;
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+  @media (width >= 48rem) {
+    font-size: var(--text-32);
+  }
+}
+@utility texto-h3 {
+  font-family: var(--font-display);
+  font-size: var(--text-24);
+  font-weight: 400;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+}
+@utility texto-lead {
+  font-family: var(--font-sans);
+  font-size: var(--text-20);
+  line-height: 1.5;
+}
+@utility texto-cuerpo {
+  font-family: var(--font-sans);
+  font-size: var(--text-16);
+  line-height: 1.6;
+}
+@utility texto-pequeno {
+  font-family: var(--font-sans);
+  font-size: var(--text-14);
+  line-height: 1.5;
+}
+/* Rótulo en mayúsculas: 12px como mínimo, siempre en tinta o piedra oscura (nunca coral). */
+@utility rotulo {
+  font-family: var(--font-sans);
+  font-size: var(--text-12);
+  font-weight: 700;
+  line-height: 1.4;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, *::before, *::after {

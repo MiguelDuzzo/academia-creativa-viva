@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as RegistroRouteImport } from './routes/registro'
+import { Route as SistemaDisenoRouteImport } from './routes/sistema-diseno'
 import { Route as SobreRouteImport } from './routes/sobre'
 import { Route as AlumnoIndexRouteImport } from './routes/alumno.index'
 import { Route as AlumnoLeccionRouteImport } from './routes/alumno.leccion'
@@ -37,6 +38,11 @@ const LoginRoute = LoginRouteImport.update({
 const RegistroRoute = RegistroRouteImport.update({
   id: '/registro',
   path: '/registro',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SistemaDisenoRoute = SistemaDisenoRouteImport.update({
+  id: '/sistema-diseno',
+  path: '/sistema-diseno',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SobreRoute = SobreRouteImport.update({
@@ -70,6 +76,7 @@ export interface FileRoutesByFullPath {
   '/admin': typeof AdminRoute
   '/login': typeof LoginRoute
   '/registro': typeof RegistroRoute
+  '/sistema-diseno': typeof SistemaDisenoRoute
   '/sobre': typeof SobreRoute
   '/alumno/leccion': typeof AlumnoLeccionRoute
   '/cursos/$slug': typeof CursosSlugRoute
@@ -81,6 +88,7 @@ export interface FileRoutesByTo {
   '/admin': typeof AdminRoute
   '/login': typeof LoginRoute
   '/registro': typeof RegistroRoute
+  '/sistema-diseno': typeof SistemaDisenoRoute
   '/sobre': typeof SobreRoute
   '/alumno/leccion': typeof AlumnoLeccionRoute
   '/cursos/$slug': typeof CursosSlugRoute
@@ -93,6 +101,7 @@ export interface FileRoutesById {
   '/admin': typeof AdminRoute
   '/login': typeof LoginRoute
   '/registro': typeof RegistroRoute
+  '/sistema-diseno': typeof SistemaDisenoRoute
   '/sobre': typeof SobreRoute
   '/alumno/leccion': typeof AlumnoLeccionRoute
   '/cursos/$slug': typeof CursosSlugRoute
@@ -106,6 +115,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/login'
     | '/registro'
+    | '/sistema-diseno'
     | '/sobre'
     | '/alumno/leccion'
     | '/cursos/$slug'
@@ -117,6 +127,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/login'
     | '/registro'
+    | '/sistema-diseno'
     | '/sobre'
     | '/alumno/leccion'
     | '/cursos/$slug'
@@ -128,6 +139,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/login'
     | '/registro'
+    | '/sistema-diseno'
     | '/sobre'
     | '/alumno/leccion'
     | '/cursos/$slug'
@@ -140,6 +152,7 @@ export interface RootRouteChildren {
   AdminRoute: typeof AdminRoute
   LoginRoute: typeof LoginRoute
   RegistroRoute: typeof RegistroRoute
+  SistemaDisenoRoute: typeof SistemaDisenoRoute
   SobreRoute: typeof SobreRoute
   AlumnoLeccionRoute: typeof AlumnoLeccionRoute
   CursosSlugRoute: typeof CursosSlugRoute
@@ -175,6 +188,13 @@ declare module '@tanstack/react-router' {
       path: '/registro'
       fullPath: '/registro'
       preLoaderRoute: typeof RegistroRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sistema-diseno': {
+      id: '/sistema-diseno'
+      path: '/sistema-diseno'
+      fullPath: '/sistema-diseno'
+      preLoaderRoute: typeof SistemaDisenoRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/sobre': {
@@ -220,6 +240,7 @@ const rootRouteChildren: RootRouteChildren = {
   AdminRoute: AdminRoute,
   LoginRoute: LoginRoute,
   RegistroRoute: RegistroRoute,
+  SistemaDisenoRoute: SistemaDisenoRoute,
   SobreRoute: SobreRoute,
   AlumnoLeccionRoute: AlumnoLeccionRoute,
   CursosSlugRoute: CursosSlugRoute,

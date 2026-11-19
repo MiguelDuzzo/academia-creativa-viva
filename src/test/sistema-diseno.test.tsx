@@ -1,0 +1,79 @@
+import { fireEvent, render, screen } from "@testing-library/react";
+import { describe, expect, it, vi } from "vitest";
+import { BarraProgreso, Boton, Campo, MensajeError } from "@/components/sistema";
+import {
+  coloresMarca,
+  combinacionesDescartadas,
+  combinacionesUsadas,
+  contraste,
+  cumpleAA,
+} from "@/components/sistema/tokens";
+
+describe("Design system colour tokens", () => {
+  it("keeps the five brand colours with their reference hex values", () => {
+    expect(coloresMarca.map((c) => [c.nombre, c.hex])).toEqual([
+      ["Marfil", "#F8F5EF"],
+      ["Tinta", "#252746"],
+      ["Coral", "#F47A67"],
+      ["Lavanda", "#DDD4FA"],
+      ["Piedra", "#ECEAE5"],
+    ]);
+  });
+
+  it("computes WCAG contrast ratios", () => {
+    expect(contraste("#000000", "#FFFFFF")).toBeCloseTo(21, 5);
+    expect(contraste("#252746", "#F8F5EF")).toBeGreaterThan(13);
+  });
+
+  it("only uses combinations that meet WCAG AA", () => {
+    for (const c of combinacionesUsadas) expect(cumpleAA(c), c.descripcion).toBe(true);
+  });
+
+  it("documents discarded combinations that fail WCAG AA", () => {
+    for (const c of combinacionesDescartadas) expect(cumpleAA(c), c.descripcion).toBe(false);
+  });
+});
+
+describe("Design system components", () => {
+  it("blocks clicks while a button is loading without looking disabled", () => {
+    const onClick = vi.fn();
+    render(
+      <Boton cargando textoCargando="Procesando…" onClick={onClick}>
+        Comprar
+      </Boton>,
+    );
+    const boton = screen.getByRole("button", { name: /Procesando/ });
+    expect(boton).toHaveAttribute("aria-busy", "true");
+    expect(boton).toHaveAttribute("aria-disabled", "true");
+    expect(boton).not.toBeDisabled();
+    fireEvent.click(boton);
+    expect(onClick).not.toHaveBeenCalled();
+  });
+
+  it("links field errors to the input and shows them as text", () => {
+    render(<Campo id="telefono" etiqueta="Teléfono" error="Introduce un teléfono válido." />);
+    const campo = screen.getByLabelText("Teléfono");
+    expect(campo).toHaveAttribute("aria-invalid", "true");
+    expect(campo).toHaveAttribute("aria-describedby", "telefono-error");
+    expect(screen.getByText("Introduce un teléfono válido.")).toBeInTheDocument();
+  });
+
+  it("shows completion with text, not only colour", () => {
+    render(<BarraProgreso valor={100} etiqueta="Progreso de prueba" />);
+    expect(screen.getByRole("progressbar", { name: "Progreso de prueba" })).toHaveAttribute(
+      "aria-valuenow",
+      "100",
+    );
+    expect(screen.getByText("Completado")).toBeInTheDocument();
+  });
+
+  it("announces errors and offers a retry", () => {
+    const reintentar = vi.fn();
+    render(
+      <MensajeError titulo="Error de prueba" descripcion="Detalle." onReintentar={reintentar} />,
+    );
+    expect(screen.getByRole("alert")).toHaveTextContent("Error de prueba");
+    fireEvent.click(screen.getByRole("button", { name: /Reintentar/ }));
+    expect(reintentar).toHaveBeenCalledTimes(1);
+  });
+});
