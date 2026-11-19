@@ -35,7 +35,7 @@ type RutaPie = "/cursos" | "/sobre" | "/alumno" | "/admin";
 
 export function SiteFooter() {
   return (
-    <footer className="mt-16 bg-tinta-900 text-marfil-100">
+    <footer className="mt-16 bg-tinta-900 text-marfil-100 md:mt-24">
       <div className="container-ed grid gap-12 py-16 md:grid-cols-[1.4fr_1fr_1fr_1fr]">
         <div className="space-y-4">
           <Logo light className="min-h-11 items-center" />

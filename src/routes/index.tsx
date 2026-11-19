@@ -55,7 +55,7 @@ function Index() {
   return (
     <SiteShell>
       {/* Hero: único lugar del sitio con el tamaño display (64px, 40px en móvil). */}
-      <section className="container-ed grid items-center gap-12 pb-16 pt-12 md:pt-16 lg:grid-cols-[1.1fr_0.9fr]">
+      <section className="container-ed grid items-center gap-12 pb-16 pt-12 md:pb-24 md:pt-16 lg:grid-cols-[1.1fr_0.9fr]">
         <div className="animate-rise space-y-8">
           <Rotulo suave>Escuela online · Diseño · Ilustración · Branding</Rotulo>
           <h1 className="texto-display">
@@ -107,7 +107,7 @@ function Index() {
       </section>
 
       {/* Catálogo */}
-      <section id="catalogo" className="border-y border-borde-suave bg-marfil-50/60 py-16">
+      <section id="catalogo" className="border-y border-borde-suave bg-marfil-50/60 py-16 md:py-24">
         <div className="container-ed">
           <div className="mb-12 flex flex-col justify-between gap-4 md:flex-row md:items-end">
             <div className="space-y-3">
@@ -131,7 +131,7 @@ function Index() {
       </section>
 
       {/* Beneficios */}
-      <section className="container-ed py-16">
+      <section className="container-ed py-16 md:py-24">
         <div className="grid gap-12 lg:grid-cols-[0.8fr_1.2fr]">
           <h2 className="texto-h2">
             Una forma de aprender <em>tan cuidada</em> como lo que vas a crear.

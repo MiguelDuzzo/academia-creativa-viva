@@ -72,6 +72,7 @@ También existen `text-12` … `text-64` con su interlineado por defecto.
 ### Espaciado, radios y tamaños
 
 - Espaciado en múltiplos de 4: 4, 8, 12, 16, 24, 32, 48, 64 px (`1`, `2`, `3`, `4`, `6`, `8`, `12`, `16` en Tailwind).
+- **96 px (`24`) solo para separar secciones de página en escritorio**; en móvil esa separación es de 64 px: `py-16 md:py-24` (o `md:pb-24` / `md:mt-24`). No usar 96 px dentro de componentes.
 - Radios: botones en píldora (`rounded-full`); campos 12px (`rounded-campo`); tarjetas 20px (`rounded-tarjeta`, radio único).
 - Sombra desplazada `shadow-firma` / `shadow-firma-hover`: exclusiva del botón primario.
 - Elementos táctiles de 44px como mínimo (`min-h-11`); campos de 48px con letra de 16px (evita el zoom de iOS).
