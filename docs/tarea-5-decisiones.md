@@ -139,3 +139,38 @@ Funciona exactamente igual que antes: «Iniciar sesión» recuerda el curso desd
 **Medidas en la escala.** Los márgenes laterales de las páginas pasan a 16 px en el móvil y 32 px en pantallas grandes, en lugar de 20 y 40 px. Las tarjetas antiguas adoptan el radio único de 20 px.
 
 **Pendiente en otras pantallas.** En la lección conviven ahora dos botones coral, «Marcar como completada» y «Siguiente». Lo resolveremos al migrar esa pantalla, dejando un solo botón principal. Lo mismo ocurre con los filtros del catálogo, las migas de pan de la ficha y los enlaces pequeños de los formularios de acceso, que aún no llegan a 44 px.
+
+### Bloque 2 · Portada
+
+Hemos mantenido la composición, los textos y el tono editorial. Solo cambia el lenguaje visual.
+
+**El titular del hero es el único con tamaño display**: 64 px en ordenador y 40 px en el móvil. Antes llegaba a 86 px y saturaba la pantalla grande.
+
+**«Gran idea» ya no va en coral.** El coral sobre marfil no se lee bien (2,5 a 1). El énfasis se mantiene con la cursiva de Fraunces y un subrayado coral grueso y decorativo. La marca sigue presente sin perder legibilidad.
+
+**Un solo botón principal por sección.**
+- En el hero, «Explorar cursos» es el botón coral y «Conoce la academia» pasa a secundario, con borde tinta.
+- En el catálogo, «Ver cursos de ejemplo» es un botón terciario, discreto y con 44 px para el dedo.
+- En la llamada final, «Ver curso destacado» es el único primario.
+
+**Cursos con la tarjeta del sistema.** Los cursos destacados usan la nueva tarjeta de curso:
+- Radio de 20 px.
+- Precio en Manrope, más legible.
+- Etiqueta de categoría en lavanda.
+- Enlace a la ficha en toda la tarjeta.
+
+**Rótulos en tinta o piedra oscura con línea coral**: «Escuela online…» y «Catálogo · 5 cursos de ejemplo». Antes eran coral o gris azulado.
+
+**Títulos dentro de la escala.**
+- Las secciones usan el H2 (32 px, 24 px en el móvil).
+- La llamada final usa el tamaño H1 (44 px) porque es el mensaje de cierre de la página.
+- Los beneficios usan Fraunces a 20 px, con su texto en piedra oscura.
+- Las cifras del hero (+2.400, 12, 4,9/5) siguen en Fraunces porque son cifras destacadas, y su descripción sube de 12 a 14 px.
+
+**Formas unificadas.**
+- La imagen del hero, su fondo lavanda, el bloque de beneficios y la llamada final adoptan el radio de 20 px.
+- La etiqueta «Aprende haciendo» pierde la sombra desplazada, que ahora es exclusiva del botón principal.
+
+**Espacios en la escala.** Las separaciones entre secciones pasan de 80–96 px a 64 px. El ritmo es más uniforme y la página resulta algo más compacta.
+
+**Llamada final legible en el móvil.** El gran círculo coral decorativo quedaba detrás del titular y del texto. El marfil sobre coral no se lee bien, así que en el móvil el círculo es pequeño y queda en la esquina, y el círculo lavanda solo aparece en pantallas grandes. Además, sobre el fondo tinta el contorno de foco del botón pasa a marfil para que se vea al navegar con el teclado.
