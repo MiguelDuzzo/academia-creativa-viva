@@ -1,6 +1,13 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
-import { BarraProgreso, Boton, Campo, MensajeError } from "@/components/sistema";
+import {
+  BarraProgreso,
+  Boton,
+  Campo,
+  MensajeError,
+  TemarioLeccion,
+  type ModuloTemario,
+} from "@/components/sistema";
 import {
   coloresMarca,
   combinacionesDescartadas,
@@ -75,5 +82,37 @@ describe("Design system components", () => {
     expect(screen.getByRole("alert")).toHaveTextContent("Error de prueba");
     fireEvent.click(screen.getByRole("button", { name: /Reintentar/ }));
     expect(reintentar).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("Lesson syllabus", () => {
+  const modulos: ModuloTemario[] = [
+    {
+      titulo: "Módulo 1",
+      lecciones: [
+        { id: "a", titulo: "Primera", completada: true },
+        { id: "b", titulo: "Segunda", completada: false },
+      ],
+    },
+  ];
+
+  it("marks the current lesson and announces completed ones as text", () => {
+    render(<TemarioLeccion modulos={modulos} actual="b" onSeleccionar={() => {}} />);
+    expect(screen.getByRole("button", { name: /Segunda/ })).toHaveAttribute("aria-current", "step");
+    expect(screen.getByRole("button", { name: /Primera/ })).not.toHaveAttribute("aria-current");
+    expect(screen.getByRole("button", { name: "Primera (completada)" })).toBeInTheDocument();
+    expect(screen.getByRole("list", { name: "Módulo 1" })).toBeInTheDocument();
+  });
+
+  it("reports the selected lesson", () => {
+    const onSeleccionar = vi.fn();
+    render(<TemarioLeccion modulos={modulos} actual="b" onSeleccionar={onSeleccionar} />);
+    fireEvent.click(screen.getByRole("button", { name: /Primera/ }));
+    expect(onSeleccionar).toHaveBeenCalledWith("a");
+  });
+
+  it("keeps completion readable on the dark panel", () => {
+    render(<BarraProgreso valor={100} etiqueta="Progreso oscuro" sobreOscuro />);
+    expect(screen.getByText("Completado")).toHaveClass("text-lavanda-300");
   });
 });

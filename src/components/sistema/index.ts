@@ -12,4 +12,5 @@ export {
   type RutaPublica,
   type VistaAlumno,
 } from "./Navegacion";
+export { HojaTemario, TemarioLeccion, type LeccionTemario, type ModuloTemario } from "./Temario";
 export { Esqueleto, EsqueletoTarjeta, EstadoVacio, MensajeError } from "./Estados";

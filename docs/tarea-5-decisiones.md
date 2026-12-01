@@ -197,3 +197,46 @@ Hemos mantenido la composición, los textos y el tono editorial. Solo cambia el 
 - Va en texto pequeño piedra oscura. Al cambiar de filtro, los lectores de pantalla lo anuncian sin interrumpir, así quien no ve la cuadrícula sabe cuántos cursos quedan.
 
 **Pendiente para la fase 3.** El caso «ningún curso coincide con el filtro» no se ha diseñado todavía.
+
+### Bloque 4 · Ficha de curso y temario de la lección
+
+**Un solo botón principal: «Comprar curso».**
+- En la ficha, el botón «Explorar cursos» de la cabecera pasa a secundario (borde tinta, sin sombra). En el resto de páginas sigue siendo coral.
+- La tarjeta de compra pierde la sombra desplazada, que es exclusiva del botón principal. Mantiene el borde tinta para destacar.
+- En el diálogo de compra de demostración, «Confirmar matrícula demo» es el botón principal y «Volver al curso» el secundario. El diálogo tapa la ficha, así que nunca coinciden dos botones principales a la vista.
+
+**El precio destacado va en Fraunces**, a 44 px, como pide el sistema para el precio de la ficha. En las tarjetas y en el resumen del diálogo el precio sigue en Manrope.
+
+**Migas de pan fáciles de tocar.** Cada enlace mide al menos 44 × 44 px aunque el texto siga siendo pequeño (14 px). Antes la zona pulsable era la del texto, unos 20 px de alto. Para los lectores de pantalla se llaman «Migas de pan» en lugar de «breadcrumb».
+
+**Títulos y textos en la escala.**
+- El título del curso usa el H1 (44 px, 32 px en el móvil). Antes llegaba a 60 px.
+- «Qué aprenderás», «Temario», «Preguntas frecuentes» y «También te puede interesar» usan el H2.
+- La entradilla usa el tamaño lead (20 px).
+- Nivel, duración y lecciones llevan un rótulo de 12 px (antes medían 12 px pero sin mayúsculas ni espaciado) y el valor en Manrope.
+
+**Temario de la ficha.**
+- Acordeón con radio de tarjeta y bordes suaves; cada módulo en Fraunces a 20 px, con una altura mínima de 56 px.
+- Las lecciones ya no cambian de color al pasar el ratón, porque no se pueden pulsar y lo parecían. Las duraciones suben de 12 a 14 px.
+- Los módulos y las preguntas frecuentes muestran ahora un contorno de foco tinta al navegar con el teclado; antes no se veía ninguno.
+
+**Más coherencia.**
+- La etiqueta de categoría, «Docente de ejemplo» y «Precio ficticio» usan las etiquetas del sistema.
+- Las tarjetas de cursos relacionados son las del catálogo.
+- Las casillas de «Qué aprenderás» van en lavanda muy clara con el check en tinta.
+- La separación con los cursos relacionados es de 64 px en el móvil y 96 px en pantallas grandes.
+
+**Temario de la lección (barra lateral y panel del móvil).**
+- Se mantiene el panel tinta, que da a la lección su aspecto de sala de proyección.
+- La lección actual pasa de coral a **lavanda**, el color de lo seleccionado. Además se marca en negrita y se anuncia como «paso actual» a los lectores de pantalla.
+- **Adiós al verde**: las lecciones completadas llevan un círculo lavanda con check y el texto «completada» para los lectores de pantalla.
+- Todas las filas miden al menos 44 px. El foco es un contorno marfil, visible sobre el tinta.
+- La barra de progreso es la del sistema (lavanda). Sobre el panel tinta su texto pasa a un tono claro para leerse bien.
+- En el móvil, el panel lateral tiene esquinas de 20 px, el título «Temario» en Fraunces, el nombre del curso y el progreso. El botón de cierre pasa de 16 a 44 px y dice «Cerrar» en lugar de «Close». Lo mismo se aplica al botón de cierre de todos los diálogos y paneles de la web.
+- El botón que abre el temario y el enlace «Panel» de la cabecera de la lección también miden 44 px.
+- No ha cambiado qué lecciones puede ver cada persona: la comprobación de matrícula sigue intacta.
+
+**Pendiente.**
+- En el móvil, la tarjeta de compra aparece al final de la ficha, después de las preguntas frecuentes. Conviene valorar una barra de compra fija o subir la tarjeta.
+- El aviso de «lección sin matrícula» se diseña en la fase 3.
+- El resto de la lección (reproductor, los dos botones coral y los materiales) se migra en su propio bloque.

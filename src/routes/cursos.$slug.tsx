@@ -2,14 +2,41 @@ import { createFileRoute, Link, notFound, useNavigate } from "@tanstack/react-ro
 import { useState } from "react";
 import { toast } from "sonner";
 import { matricularCursoDemo } from "@/lib/demo-store";
-import { BarChart3, Check, Clock, PlayCircle, ShieldCheck, Infinity as InfinityIcon, Award } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator } from "@/components/ui/breadcrumb";
+import {
+  BarChart3,
+  Check,
+  Clock,
+  PlayCircle,
+  ShieldCheck,
+  Infinity as InfinityIcon,
+  Award,
+} from "lucide-react";
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@/components/ui/accordion";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import {
+  Breadcrumb,
+  BreadcrumbItem,
+  BreadcrumbLink,
+  BreadcrumbList,
+  BreadcrumbPage,
+  BreadcrumbSeparator,
+} from "@/components/ui/breadcrumb";
 import { SiteShell } from "@/components/site/SiteLayout";
-import { CourseCard, DemoTag, Pill } from "@/components/site/Brand";
+import { Boton, Etiqueta, EtiquetaDemo, TarjetaCurso } from "@/components/sistema";
 import { faqs, formatEuro, getCurso, getRelacionados } from "@/data/mock";
+import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/cursos/$slug")({
   loader: ({ params }) => {
@@ -18,12 +45,36 @@ export const Route = createFileRoute("/cursos/$slug")({
     return { curso };
   },
   head: ({ loaderData }) => {
-    const t = loaderData ? `${loaderData.curso.titulo} — Academia Creativa` : "Curso — Academia Creativa";
+    const t = loaderData
+      ? `${loaderData.curso.titulo} — Academia Creativa`
+      : "Curso — Academia Creativa";
     const d = loaderData?.curso.descripcion ?? "Ficha del curso";
-    return { meta: [{ title: t }, { name: "description", content: d }, { property: "og:title", content: t }, { property: "og:description", content: d }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }] };
+    return {
+      meta: [
+        { title: t },
+        { name: "description", content: d },
+        { property: "og:title", content: t },
+        { property: "og:description", content: d },
+        { property: "og:type", content: "website" },
+        { name: "twitter:card", content: "summary_large_image" },
+      ],
+    };
   },
   component: Detalle,
 });
+
+const claseFoco =
+  "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foco";
+
+// Migas de pan: zona pulsable de 44 × 44 px como mínimo, aunque el texto sea pequeño.
+const claseMiga = cn(
+  "inline-flex min-h-11 min-w-11 items-center justify-center rounded-full px-2 font-medium",
+  "text-texto-suave underline-offset-4 hover:text-texto hover:underline",
+  claseFoco,
+);
+
+// Los disparadores del acordeón (shadcn) no traen foco visible; se añade el del sistema.
+const claseDisparador = cn("rounded-campo hover:no-underline", claseFoco);
 
 function Detalle() {
   const { curso } = Route.useLoaderData();
@@ -34,88 +85,156 @@ function Detalle() {
   const confirmarMatricula = () => {
     const nueva = matricularCursoDemo(curso.id);
     setOpen(false);
-    toast.success(nueva ? "Matrícula de demostración confirmada" : "Este curso ya está en tu panel", {
-      description: `${curso.titulo}. No se ha realizado ningún pago.`,
-    });
+    toast.success(
+      nueva ? "Matrícula de demostración confirmada" : "Este curso ya está en tu panel",
+      {
+        description: `${curso.titulo}. No se ha realizado ningún pago.`,
+      },
+    );
     navigate({ to: "/alumno" });
   };
 
+  const datos = [
+    { Icono: BarChart3, etiqueta: "Nivel", valor: curso.nivel },
+    { Icono: Clock, etiqueta: "Duración", valor: curso.duracion.split(" · ")[0] },
+    { Icono: PlayCircle, etiqueta: "Lecciones", valor: String(curso.lecciones) },
+  ];
+
   return (
     <SiteShell>
-      <div className="container-ed pt-8">
-        <Breadcrumb>
-          <BreadcrumbList>
-            <BreadcrumbItem><BreadcrumbLink asChild><Link to="/">Inicio</Link></BreadcrumbLink></BreadcrumbItem>
-            <BreadcrumbSeparator />
-            <BreadcrumbItem><BreadcrumbLink asChild><Link to="/cursos">Cursos</Link></BreadcrumbLink></BreadcrumbItem>
-            <BreadcrumbSeparator />
-            <BreadcrumbItem><BreadcrumbPage>{curso.categoria}</BreadcrumbPage></BreadcrumbItem>
+      <div className="container-ed pt-4">
+        <Breadcrumb aria-label="Migas de pan">
+          <BreadcrumbList className="gap-0 text-14 sm:gap-0">
+            <BreadcrumbItem>
+              <BreadcrumbLink asChild>
+                <Link to="/" className={cn(claseMiga, "-ml-2")}>
+                  Inicio
+                </Link>
+              </BreadcrumbLink>
+            </BreadcrumbItem>
+            <BreadcrumbSeparator className="text-texto-suave" />
+            <BreadcrumbItem>
+              <BreadcrumbLink asChild>
+                <Link to="/cursos" className={claseMiga}>
+                  Cursos
+                </Link>
+              </BreadcrumbLink>
+            </BreadcrumbItem>
+            <BreadcrumbSeparator className="text-texto-suave" />
+            <BreadcrumbItem>
+              <BreadcrumbPage className="inline-flex min-h-11 items-center px-2 font-semibold text-texto">
+                {curso.categoria}
+              </BreadcrumbPage>
+            </BreadcrumbItem>
           </BreadcrumbList>
         </Breadcrumb>
       </div>
 
-      <section className="container-ed grid gap-10 pt-8 lg:grid-cols-[1fr_380px]">
+      <section className="container-ed grid gap-12 pt-4 lg:grid-cols-[1fr_380px]">
         <div className="space-y-12">
-          <header className="animate-rise space-y-5">
-            <Pill>{curso.categoria}</Pill>
-            <h1 className="text-4xl font-light leading-[1.05] md:text-6xl">{curso.titulo}</h1>
-            <p className="max-w-2xl text-lg text-muted-foreground">{curso.descripcion}</p>
+          <header className="animate-rise space-y-4">
+            <Etiqueta>{curso.categoria}</Etiqueta>
+            <h1 className="texto-h1">{curso.titulo}</h1>
+            <p className="texto-lead max-w-2xl text-texto-suave">{curso.descripcion}</p>
           </header>
 
-          <figure className="relative overflow-hidden rounded-[2rem] border-2 border-tinta-900">
-            <img src={curso.imagen} alt={`Portada ilustrada del curso ${curso.titulo}`} width={1280} height={960} className="aspect-[16/10] w-full object-cover" />
-            <figcaption className="absolute bottom-4 left-4 inline-flex items-center gap-2 rounded-full bg-background/90 px-4 py-2 text-sm font-semibold backdrop-blur">
-              <PlayCircle className="h-4 w-4 text-coral" /> Tráiler del curso · 1:42
+          <figure className="relative overflow-hidden rounded-tarjeta border-2 border-tinta-900">
+            <img
+              src={curso.imagen}
+              alt={`Portada ilustrada del curso ${curso.titulo}`}
+              width={1280}
+              height={960}
+              className="aspect-[16/10] w-full object-cover"
+            />
+            <figcaption className="absolute bottom-4 left-4 inline-flex items-center gap-2 rounded-full bg-superficie/90 px-4 py-2 font-sans text-14 font-semibold backdrop-blur">
+              <PlayCircle className="h-4 w-4 text-coral-500" aria-hidden="true" /> Tráiler del curso
+              · 1:42
             </figcaption>
           </figure>
 
-          <div className="grid grid-cols-3 gap-4">
-            {[[BarChart3, "Nivel", curso.nivel], [Clock, "Duración", curso.duracion.split(" · ")[0]], [PlayCircle, "Lecciones", String(curso.lecciones)]].map(([Icon, l, v]) => {
-              const I = Icon as typeof Clock;
-              return (
-                <div key={l as string} className="card-ed p-4 md:p-6">
-                  <I className="mb-3 h-5 w-5 text-coral" />
-                  <p className="text-xs text-muted-foreground">{l as string}</p>
-                  <p className="font-display text-lg md:text-xl">{v as string}</p>
-                </div>
-              );
-            })}
-          </div>
+          <dl className="grid grid-cols-3 gap-4">
+            {datos.map(({ Icono, etiqueta, valor }) => (
+              <div
+                key={etiqueta}
+                className="rounded-tarjeta border border-borde-suave bg-superficie p-4 md:p-6"
+              >
+                <Icono className="mb-3 h-5 w-5 text-coral-500" aria-hidden="true" />
+                <dt className="rotulo text-texto-suave">{etiqueta}</dt>
+                <dd className="mt-1 font-sans text-16 font-bold md:text-20">{valor}</dd>
+              </div>
+            ))}
+          </dl>
 
-          <section>
-            <h2 className="mb-6 text-3xl font-light">Qué aprenderás</h2>
+          <section aria-labelledby="aprenderas">
+            <h2 id="aprenderas" className="texto-h2 mb-6">
+              Qué aprenderás
+            </h2>
             <ul className="grid gap-3 sm:grid-cols-2">
               {curso.objetivos.map((a) => (
-                <li key={a} className="flex gap-3 rounded-2xl bg-lavender/50 p-4 text-sm">
-                  <Check className="mt-0.5 h-4 w-4 shrink-0 text-coral" /> {a}
+                <li
+                  key={a}
+                  className="texto-pequeno flex gap-3 rounded-tarjeta bg-lavanda-100 p-4 text-texto"
+                >
+                  <Check className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" /> {a}
                 </li>
               ))}
             </ul>
           </section>
 
-          <section className="card-ed flex flex-col gap-6 p-6 sm:flex-row sm:items-center">
-            <div className="flex h-20 w-20 shrink-0 items-center justify-center rounded-full bg-coral font-display text-3xl italic">{curso.docente.iniciales}</div>
-            <div className="space-y-1">
-              <div className="flex flex-wrap items-center gap-2">
-                <h3 className="text-2xl">{curso.docente.nombre}</h3>
-                <DemoTag>Docente de ejemplo</DemoTag>
+          <section className="flex flex-col gap-6 rounded-tarjeta border border-borde-suave bg-superficie p-6 sm:flex-row sm:items-center">
+            <div
+              className="flex h-20 w-20 shrink-0 items-center justify-center rounded-full bg-coral-500 font-display text-32 italic text-tinta-900"
+              aria-hidden="true"
+            >
+              {curso.docente.iniciales}
+            </div>
+            <div className="space-y-2">
+              <div className="flex flex-wrap items-center gap-3">
+                <h3 className="texto-h3">{curso.docente.nombre}</h3>
+                <EtiquetaDemo>Docente de ejemplo</EtiquetaDemo>
               </div>
-              <p className="text-sm text-muted-foreground">{curso.docente.bio}</p>
+              <p className="texto-pequeno text-texto-suave">{curso.docente.bio}</p>
             </div>
           </section>
 
-          <section>
-            <h2 className="mb-6 text-3xl font-light">Temario</h2>
-            <Accordion type="single" collapsible defaultValue="m0" className="card-ed px-6">
+          <section aria-labelledby="temario">
+            <h2 id="temario" className="texto-h2 mb-6">
+              Temario
+            </h2>
+            <Accordion
+              type="single"
+              collapsible
+              defaultValue="m0"
+              className="rounded-tarjeta border border-borde-suave bg-superficie px-4 md:px-6"
+            >
               {curso.modulos.map((m, i) => (
-                <AccordionItem key={m.modulo} value={`m${i}`}>
-                  <AccordionTrigger className="font-display text-lg hover:no-underline">{m.modulo}</AccordionTrigger>
+                <AccordionItem
+                  key={m.modulo}
+                  value={`m${i}`}
+                  className="border-borde-suave last:border-b-0"
+                >
+                  {/* text-xl (20px) sustituye al text-sm de shadcn; tailwind-merge lo reconoce. */}
+                  <AccordionTrigger
+                    className={cn(claseDisparador, "min-h-14 font-display text-xl font-normal")}
+                  >
+                    {m.modulo}
+                  </AccordionTrigger>
                   <AccordionContent>
-                    <ol className="space-y-2">
+                    <ol className="space-y-1">
                       {m.lecciones.map((l, j) => (
-                        <li key={l} className="flex items-center justify-between rounded-xl px-3 py-2 text-sm hover:bg-muted">
-                          <span><span className="mr-3 text-muted-foreground">{i + 1}.{j + 1}</span>{l}</span>
-                          <span className="text-xs text-muted-foreground">{8 + ((i + j) % 4) * 4} min</span>
+                        <li
+                          key={l}
+                          className="texto-pequeno flex items-baseline justify-between gap-4 py-2"
+                        >
+                          <span>
+                            <span className="mr-3 tabular-nums text-texto-suave">
+                              {i + 1}.{j + 1}
+                            </span>
+                            {l}
+                          </span>
+                          <span className="shrink-0 tabular-nums text-texto-suave">
+                            {8 + ((i + j) % 4) * 4} min
+                          </span>
                         </li>
                       ))}
                     </ol>
@@ -125,59 +244,92 @@ function Detalle() {
             </Accordion>
           </section>
 
-          <section>
-            <h2 className="mb-6 text-3xl font-light">Preguntas frecuentes</h2>
-            <Accordion type="single" collapsible className="border-t">
+          <section aria-labelledby="preguntas">
+            <h2 id="preguntas" className="texto-h2 mb-6">
+              Preguntas frecuentes
+            </h2>
+            <Accordion type="single" collapsible className="border-t border-borde-suave">
               {faqs.map((f, i) => (
-                <AccordionItem key={f.q} value={`f${i}`}>
-                  <AccordionTrigger className="text-base">{f.q}</AccordionTrigger>
-                  <AccordionContent className="text-muted-foreground">{i === 0 ? curso.requisitos : f.a}</AccordionContent>
+                <AccordionItem key={f.q} value={`f${i}`} className="border-borde-suave">
+                  <AccordionTrigger
+                    className={cn(claseDisparador, "min-h-14 font-sans text-base font-semibold")}
+                  >
+                    {f.q}
+                  </AccordionTrigger>
+                  <AccordionContent className="texto-cuerpo text-texto-suave">
+                    {i === 0 ? curso.requisitos : f.a}
+                  </AccordionContent>
                 </AccordionItem>
               ))}
             </Accordion>
           </section>
         </div>
 
-        {/* Tarjeta de compra */}
-        <aside className="lg:sticky lg:top-24 lg:self-start">
-          <div className="card-ed space-y-5 border-2 border-tinta-900 p-7 shadow-pop-lg">
-            <DemoTag>Precio ficticio</DemoTag>
-            <p className="font-display text-5xl">{formatEuro(curso.precio)}</p>
-            <p className="text-sm text-muted-foreground">Pago único · IVA incluido</p>
-            <Button variant="coral" size="lg" className="w-full" onClick={() => setOpen(true)}>Comprar curso</Button>
-            <ul className="space-y-3 border-t pt-5 text-sm">
-              <li className="flex gap-3"><InfinityIcon className="h-4 w-4 text-coral" /> Acceso ilimitado</li>
-              <li className="flex gap-3"><Award className="h-4 w-4 text-coral" /> Certificado de finalización</li>
-              <li className="flex gap-3"><ShieldCheck className="h-4 w-4 text-coral" /> 14 días de garantía</li>
+        {/* Tarjeta de compra: «Comprar curso» es el único botón principal de la pantalla. */}
+        <aside className="lg:sticky lg:top-24 lg:self-start" aria-labelledby="compra">
+          <div className="space-y-6 rounded-tarjeta border-2 border-tinta-900 bg-superficie p-6 md:p-8">
+            <div className="space-y-3">
+              <EtiquetaDemo>Precio ficticio</EtiquetaDemo>
+              <h2 id="compra" className="sr-only">
+                Comprar {curso.titulo}
+              </h2>
+              <p className="font-display text-44 font-normal">{formatEuro(curso.precio)}</p>
+              <p className="texto-pequeno text-texto-suave">Pago único · IVA incluido</p>
+            </div>
+            <Boton tamano="lg" className="w-full" onClick={() => setOpen(true)}>
+              Comprar curso
+            </Boton>
+            <ul className="texto-pequeno space-y-3 border-t border-borde-suave pt-6">
+              <li className="flex items-center gap-3">
+                <InfinityIcon className="h-4 w-4 text-coral-500" aria-hidden="true" /> Acceso
+                ilimitado
+              </li>
+              <li className="flex items-center gap-3">
+                <Award className="h-4 w-4 text-coral-500" aria-hidden="true" /> Certificado de
+                finalización
+              </li>
+              <li className="flex items-center gap-3">
+                <ShieldCheck className="h-4 w-4 text-coral-500" aria-hidden="true" /> 14 días de
+                garantía
+              </li>
             </ul>
           </div>
         </aside>
       </section>
 
-      <section className="container-ed pt-24">
-        <h2 className="mb-8 text-3xl font-light md:text-4xl">También te puede interesar</h2>
-        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {relacionados.map((c, i) => <CourseCard key={c.slug} curso={c} index={i} />)}
+      <section className="container-ed pt-16 md:pt-24" aria-labelledby="relacionados">
+        <h2 id="relacionados" className="texto-h2 mb-8">
+          También te puede interesar
+        </h2>
+        <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+          {relacionados.map((c) => (
+            <TarjetaCurso key={c.slug} curso={c} />
+          ))}
         </div>
       </section>
 
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="rounded-3xl border-2 border-tinta-900 sm:max-w-md">
+        <DialogContent className="rounded-tarjeta border-2 border-tinta-900 sm:max-w-md">
           <DialogHeader className="space-y-3">
-            <DemoTag className="w-fit">Simulación</DemoTag>
-            <DialogTitle className="font-display text-2xl font-normal">Compra de demostración: no se realizará ningún pago</DialogTitle>
-            <DialogDescription>
-              La matrícula es ficticia y solo se conserva durante esta demostración. No se procesa ningún pago.
+            <EtiquetaDemo className="w-fit">Simulación</EtiquetaDemo>
+            <DialogTitle className="font-display text-2xl font-normal">
+              Compra de demostración: no se realizará ningún pago
+            </DialogTitle>
+            <DialogDescription className="texto-pequeno text-texto-suave">
+              La matrícula es ficticia y solo se conserva durante esta demostración. No se procesa
+              ningún pago.
             </DialogDescription>
           </DialogHeader>
-          <div className="flex items-center gap-4 rounded-2xl bg-muted p-4">
-            <img src={curso.imagen} alt="" className="h-14 w-14 rounded-xl object-cover" />
-            <div className="flex-1 text-sm"><p className="font-semibold leading-tight">{curso.titulo}</p></div>
-            <p className="font-display text-xl">{formatEuro(curso.precio)}</p>
+          <div className="flex items-center gap-4 rounded-tarjeta bg-superficie-alterna p-4">
+            <img src={curso.imagen} alt="" className="h-14 w-14 rounded-campo object-cover" />
+            <p className="texto-pequeno flex-1 font-semibold">{curso.titulo}</p>
+            <p className="font-sans text-20 font-bold">{formatEuro(curso.precio)}</p>
           </div>
-          <DialogFooter className="gap-2 sm:gap-2">
-            <Button variant="outline" onClick={() => setOpen(false)}>Volver al curso</Button>
-            <Button variant="coral" onClick={confirmarMatricula}>Confirmar matrícula demo</Button>
+          <DialogFooter className="gap-3 sm:gap-3">
+            <Boton variante="secundario" onClick={() => setOpen(false)}>
+              Volver al curso
+            </Boton>
+            <Boton onClick={confirmarMatricula}>Confirmar matrícula demo</Boton>
           </DialogFooter>
         </DialogContent>
       </Dialog>

@@ -14,12 +14,15 @@ import {
   EstadoVacio,
   Etiqueta,
   EtiquetaDemo,
+  HojaTemario,
   MensajeError,
   NavAlumno,
   NavPublica,
   Rotulo,
   TarjetaCurso,
   TarjetaProgreso,
+  TemarioLeccion,
+  type ModuloTemario,
   type VistaAlumno,
 } from "@/components/sistema";
 import {
@@ -112,6 +115,7 @@ function SistemaDiseno() {
         <SeccionIndicadores />
         <SeccionTarjetas />
         <SeccionNavegacion />
+        <SeccionTemario />
         <SeccionEstados />
       </main>
 
@@ -798,6 +802,69 @@ function SeccionNavegacion() {
           />
         </Marco>
       </div>
+    </Seccion>
+  );
+}
+
+/* ---------- Temario de la lección ---------- */
+
+const modulosDemo: ModuloTemario[] = [
+  {
+    titulo: "Módulo 1 · Investigación y concepto",
+    lecciones: [
+      { id: "demo-1", titulo: "Bienvenida y cómo aprovechar el curso", completada: true },
+      { id: "demo-2", titulo: "Briefing: escuchar antes de dibujar", completada: true },
+      { id: "demo-3", titulo: "Moodboards con intención", completada: false },
+    ],
+  },
+  {
+    titulo: "Módulo 2 · Símbolo y logotipo",
+    lecciones: [
+      { id: "demo-4", titulo: "Bocetos rápidos", completada: false },
+      { id: "demo-5", titulo: "Del boceto al vector", completada: false },
+    ],
+  },
+];
+
+function SeccionTemario() {
+  const [actual, setActual] = useState("demo-3");
+  const [hojaAbierta, setHojaAbierta] = useState(false);
+  return (
+    <Seccion
+      id="temario"
+      titulo="Temario de la lección"
+      descripcion="Panel tinta con filas de 44 px. La lección actual se marca en lavanda (seleccionado) y en negrita; las completadas llevan un círculo lavanda con check y el texto «completada» para lectores de pantalla. En el móvil se abre en un panel lateral con el mismo aspecto."
+    >
+      <div className="flex flex-col gap-8 md:flex-row md:items-start">
+        <div className="w-full max-w-80 space-y-6 rounded-tarjeta bg-tinta-900 px-4 py-6 text-marfil-100">
+          <div className="space-y-4 px-3">
+            <p className="font-display text-20 font-normal">Diseña una identidad visual</p>
+            <BarraProgreso valor={40} etiqueta="Progreso del ejemplo" sobreOscuro />
+          </div>
+          <TemarioLeccion modulos={modulosDemo} actual={actual} onSeleccionar={setActual} />
+        </div>
+        <div className="max-w-sm space-y-4">
+          <Subtitulo>Móvil</Subtitulo>
+          <p className="texto-cuerpo text-texto-suave">
+            Panel lateral con esquinas de 20 px, título en Fraunces y botón de cierre de 44 px.
+          </p>
+          <Boton variante="secundario" onClick={() => setHojaAbierta(true)}>
+            Abrir el temario
+          </Boton>
+        </div>
+      </div>
+      <HojaTemario
+        abierto={hojaAbierta}
+        onCambiarAbierto={setHojaAbierta}
+        tituloCurso="Diseña una identidad visual"
+        progreso={40}
+        modulos={modulosDemo}
+        actual={actual}
+        onSeleccionar={(id) => {
+          setActual(id);
+          setHojaAbierta(false);
+        }}
+      />
     </Seccion>
   );
 }

@@ -9,11 +9,14 @@ export function BarraProgreso({
   valor,
   etiqueta = "Progreso del curso",
   mostrarTexto = true,
+  sobreOscuro = false,
   className,
 }: {
   valor: number;
   etiqueta?: string;
   mostrarTexto?: boolean;
+  /** Sobre paneles tinta: el texto pasa a tinta-100 y «Completado» a lavanda-300. */
+  sobreOscuro?: boolean;
   className?: string;
 }) {
   const porcentaje = Math.min(100, Math.max(0, Math.round(valor)));
@@ -35,11 +38,20 @@ export function BarraProgreso({
       </div>
       {mostrarTexto &&
         (completado ? (
-          <p className="inline-flex items-center gap-1.5 font-sans text-14 font-semibold text-progreso">
+          <p
+            className={cn(
+              "inline-flex items-center gap-1.5 font-sans text-14 font-semibold",
+              sobreOscuro ? "text-lavanda-300" : "text-progreso",
+            )}
+          >
             <CheckCircle2 className="h-4 w-4" aria-hidden="true" /> Completado
           </p>
         ) : (
-          <p className="font-sans text-14 text-texto-suave">{porcentaje} % completado</p>
+          <p
+            className={cn("font-sans text-14", sobreOscuro ? "text-tinta-100" : "text-texto-suave")}
+          >
+            {porcentaje} % completado
+          </p>
         ))}
     </div>
   );

@@ -141,6 +141,31 @@ export const combinacionesUsadas: Combinacion[] = [
     descripcion: "Borde de campo sobre marfil",
     tipo: "grande-o-grafico",
   },
+  // Panel del temario de la lección (fondo tinta).
+  {
+    texto: "#E7E7EE",
+    fondo: "#252746",
+    descripcion: "Temario: rótulos y texto secundario tinta-100 sobre tinta",
+    tipo: "texto",
+  },
+  {
+    texto: "#F8F5EF",
+    fondo: "#3A3C5E",
+    descripcion: "Temario: lección al pasar el ratón (marfil sobre tinta-700)",
+    tipo: "texto",
+  },
+  {
+    texto: "#DDD4FA",
+    fondo: "#252746",
+    descripcion: "Temario: «Completado» y círculo completado en lavanda sobre tinta",
+    tipo: "texto",
+  },
+  {
+    texto: "#EEE9FD",
+    fondo: "#252746",
+    descripcion: "Temario: pista del progreso sobre el panel tinta",
+    tipo: "grande-o-grafico",
+  },
 ];
 
 // Combinaciones descartadas: se documentan para que nadie las reintroduzca.

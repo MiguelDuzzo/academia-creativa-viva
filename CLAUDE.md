@@ -84,9 +84,10 @@ También existen `text-12` … `text-64` con su interlineado por defecto.
 | `Boton` | `Boton.tsx` | `variante`: `primario` / `secundario` / `terciario`; `tamano`: `md` / `lg` / `icono`; `cargando` + `textoCargando`; `asChild` para envolver un `Link` |
 | `Campo`, `AreaTexto` | `Campo.tsx` | `etiqueta`, `ayuda`, `error` (enlazados con `aria-describedby` / `aria-invalid`) |
 | `Etiqueta`, `EtiquetaDemo`, `Rotulo` | `Etiqueta.tsx` | Etiquetas en lavanda, piedra o tinta; rótulo con acento coral decorativo |
-| `BarraProgreso` | `BarraProgreso.tsx` | `role="progressbar"`; al 100 % muestra «Completado» |
+| `BarraProgreso` | `BarraProgreso.tsx` | `role="progressbar"`; al 100 % muestra «Completado». `sobreOscuro` para paneles tinta |
 | `TarjetaCurso`, `TarjetaProgreso` | `Tarjetas.tsx` | Catálogo y curso en progreso |
-| `NavPublica`, `NavAlumno` | `Navegacion.tsx` | De presentación: reciben datos por props y no leen la sesión. Usan consultas de contenedor (`@3xl:`) y menú desplegable en móvil |
+| `NavPublica`, `NavAlumno` | `Navegacion.tsx` | De presentación: reciben datos por props y no leen la sesión. Usan consultas de contenedor (`@3xl:`) y menú desplegable en móvil. `ctaSecundario` pasa «Explorar cursos» a secundario (fichas de curso) |
+| `TemarioLeccion`, `HojaTemario` | `Temario.tsx` | Temario sobre panel tinta (barra lateral y Sheet móvil). De presentación: no decide el acceso. Actual en lavanda con `aria-current`; completadas con check lavanda y texto oculto |
 | `Esqueleto`, `EsqueletoTarjeta`, `EstadoVacio`, `MensajeError` | `Estados.tsx` | Estados de carga, vacío y error para la fase 3 |
 
 La prop `estado` (`"hover"` / `"foco"`) de `Boton` y `Campo` solo sirve para documentar estados en `/sistema-diseno`.

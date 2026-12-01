@@ -3,8 +3,14 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { ArrowLeft, Check, ChevronLeft, ChevronRight, Download, FileText, Play, Menu } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
-import { DemoTag, ProgressBar } from "@/components/site/Brand";
+import {
+  BarraProgreso,
+  Boton,
+  HojaTemario,
+  TemarioLeccion,
+  type ModuloTemario,
+} from "@/components/sistema";
+import { DemoTag } from "@/components/site/Brand";
 import { getCurso, getLecciones, validarCursoLeccion, type Curso } from "@/data/mock";
 import { progresoDe, toggleLeccion, useCompletadas } from "@/lib/demo-store";
 import { cn } from "@/lib/utils";
@@ -40,31 +46,19 @@ function LeccionAutorizada({ slug }: { slug: string }) {
   return <Leccion key={curso.id} curso={curso} />;
 }
 
-function Temario({ curso, actual, onSelect }: { curso: Curso; actual: string; onSelect: (id: string) => void }) {
-  const leccionesTotales = getLecciones(curso);
-  const completadas = useCompletadas();
-  return (
-    <div className="space-y-6">
-      {curso.modulos.map((m, mi) => (
-        <div key={m.modulo}>
-          <p className="eyebrow mb-2 text-sidebar-foreground/60">{m.modulo}</p>
-          <ul className="space-y-1">
-            {leccionesTotales.filter((l) => l.modulo === mi).map((l) => (
-              <li key={l.id}>
-                <button onClick={() => onSelect(l.id)} className={cn("flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring", actual === l.id ? "bg-sidebar-primary text-sidebar-primary-foreground" : "hover:bg-sidebar-accent")}>
-                  <span className={cn("flex h-5 w-5 shrink-0 items-center justify-center rounded-full border", completadas.has(l.id) ? "border-transparent bg-success text-marfil-100" : "border-current/40")}>
-                    {completadas.has(l.id) && <Check className="h-3 w-3" />}
-                  </span>
-                  {l.titulo}
-                </button>
-              </li>
-            ))}
-          </ul>
-        </div>
-      ))}
-    </div>
-  );
+// Datos del temario para el componente de presentación del sistema.
+function modulosTemario(curso: Curso, completadas: ReadonlySet<string>): ModuloTemario[] {
+  const lecciones = getLecciones(curso);
+  return curso.modulos.map((m, mi) => ({
+    titulo: m.modulo,
+    lecciones: lecciones
+      .filter((l) => l.modulo === mi)
+      .map((l) => ({ id: l.id, titulo: l.titulo, completada: completadas.has(l.id) })),
+  }));
 }
+
+const claseEnlacePanel =
+  "inline-flex min-h-11 items-center gap-2 rounded-full font-sans text-14 font-semibold focus-visible:outline-2 focus-visible:outline-offset-2";
 
 function Leccion({ curso }: { curso: Curso }) {
   const leccionesTotales = getLecciones(curso);
@@ -75,6 +69,7 @@ function Leccion({ curso }: { curso: Curso }) {
   const leccion = leccionesTotales[idx];
   const hecha = completadas.has(actual);
   const progreso = progresoDe(completadas, curso);
+  const temario = modulosTemario(curso, completadas);
   const anterior = leccionesTotales[idx - 1];
   const siguiente = leccionesTotales[idx + 1];
   if (!leccion) return <EnlacePanel>Volver al panel</EnlacePanel>;
@@ -87,25 +82,53 @@ function Leccion({ curso }: { curso: Curso }) {
 
   return (
     <div className="flex min-h-screen bg-background">
-      <aside className="sticky top-0 hidden h-screen w-80 shrink-0 overflow-y-auto bg-sidebar p-6 text-sidebar-foreground lg:block">
-        <EnlacePanel className="mb-8 inline-flex items-center gap-2 text-sm text-sidebar-foreground/70 hover:text-sidebar-foreground"><ArrowLeft className="h-4 w-4" /> Volver al panel</EnlacePanel>
-        <p className="font-display mb-4 text-xl leading-snug">{curso.titulo}</p>
-        <div className="mb-8 space-y-2"><ProgressBar value={progreso} className="bg-sidebar-accent" /><p className="text-xs text-sidebar-foreground/60">{progreso} % completado</p></div>
-        <Temario curso={curso} actual={actual} onSelect={select} />
+      <aside className="sticky top-0 hidden h-screen w-80 shrink-0 overflow-y-auto bg-tinta-900 px-4 py-6 text-marfil-100 lg:block">
+        <div className="space-y-6 px-3 pb-8">
+          <EnlacePanel
+            className={cn(
+              claseEnlacePanel,
+              "text-tinta-100 hover:text-marfil-100 focus-visible:outline-marfil-100",
+            )}
+          >
+            <ArrowLeft className="h-4 w-4" aria-hidden="true" /> Volver al panel
+          </EnlacePanel>
+          <p className="font-display text-20 font-normal">{curso.titulo}</p>
+          <BarraProgreso valor={progreso} etiqueta={`Progreso de ${curso.titulo}`} sobreOscuro />
+        </div>
+        <TemarioLeccion modulos={temario} actual={actual} onSeleccionar={select} />
       </aside>
 
-      <Sheet open={menu} onOpenChange={setMenu}>
-        <SheetContent side="left" className="w-80 overflow-y-auto border-0 bg-sidebar text-sidebar-foreground">
-          <SheetHeader><SheetTitle className="font-display text-sidebar-foreground">Temario</SheetTitle></SheetHeader>
-          <div className="px-4 pb-8"><Temario curso={curso} actual={actual} onSelect={select} /></div>
-        </SheetContent>
-      </Sheet>
+      <HojaTemario
+        abierto={menu}
+        onCambiarAbierto={setMenu}
+        tituloCurso={curso.titulo}
+        progreso={progreso}
+        modulos={temario}
+        actual={actual}
+        onSeleccionar={select}
+      />
 
       <main className="min-w-0 flex-1">
         <header className="flex items-center justify-between gap-3 border-b px-5 py-4 md:px-10">
           <div className="flex items-center gap-3">
-            <Button variant="ghost" size="icon" className="lg:hidden" onClick={() => setMenu(true)} aria-label="Abrir temario"><Menu /></Button>
-            <EnlacePanel className="inline-flex items-center gap-2 text-sm font-medium lg:hidden"><ArrowLeft className="h-4 w-4" /> Panel</EnlacePanel>
+            <Boton
+              variante="terciario"
+              tamano="icono"
+              className="lg:hidden [&_svg]:size-6"
+              onClick={() => setMenu(true)}
+              aria-label="Abrir temario"
+              aria-expanded={menu}
+            >
+              <Menu aria-hidden="true" />
+            </Boton>
+            <EnlacePanel
+              className={cn(
+                claseEnlacePanel,
+                "px-2 hover:underline focus-visible:outline-foco lg:hidden",
+              )}
+            >
+              <ArrowLeft className="h-4 w-4" aria-hidden="true" /> Panel
+            </EnlacePanel>
             <p className="hidden text-sm text-muted-foreground lg:block">{curso.modulos[leccion.modulo]?.modulo}</p>
           </div>
           <DemoTag>Vídeo de muestra</DemoTag>

@@ -26,6 +26,8 @@ export function SiteHeader() {
       rutaActual={pathname}
       cuenta={cuenta}
       busquedaAcceso={accesoSearch}
+      // En la ficha de curso, «Comprar curso» es el único botón principal.
+      ctaSecundario={Boolean(slug)}
       className="sticky top-0 z-40 bg-fondo/90 backdrop-blur-md"
     />
   );

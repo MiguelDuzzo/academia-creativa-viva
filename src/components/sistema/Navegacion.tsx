@@ -69,10 +69,13 @@ export function NavPublica({
   enlaces = enlacesPublicos,
   busquedaAcceso = {},
   menuAbiertoInicial = false,
+  ctaSecundario = false,
   className,
 }: {
   rutaActual: string;
   cuenta: CuentaNavegacion;
+  /** «Explorar cursos» como secundario, para pantallas con su propia acción principal. */
+  ctaSecundario?: boolean;
   /** Curso de origen que el enlace «Iniciar sesión» conserva (ya validado por quien llama). */
   busquedaAcceso?: { curso?: string };
   enlaces?: readonly { to: RutaPublica; label: string }[];
@@ -130,7 +133,7 @@ export function NavPublica({
         </nav>
         <div className="hidden items-center gap-2 @3xl:flex">
           {accesoCuenta("terciario")}
-          <Boton asChild>
+          <Boton variante={ctaSecundario ? "secundario" : "primario"} asChild>
             <Link to="/cursos">Explorar cursos</Link>
           </Boton>
         </div>
@@ -166,7 +169,7 @@ export function NavPublica({
           </nav>
           <div className="mt-6 grid gap-3">
             {accesoCuenta("secundario", true)}
-            <Boton asChild className="w-full">
+            <Boton variante={ctaSecundario ? "secundario" : "primario"} asChild className="w-full">
               <Link to="/cursos" onClick={() => setAbierto(false)}>
                 Explorar cursos
               </Link>
