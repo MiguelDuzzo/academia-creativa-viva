@@ -191,4 +191,9 @@ Hemos mantenido la composición, los textos y el tono editorial. Solo cambia el 
 
 **Medidas en la escala.** Los espacios del encabezado pasan a valores de la escala (32 y 48–64 px) en lugar de 40 px.
 
+**Ajuste tras la revisión: rótulo fijo y contador vivo.**
+- El rótulo de la cabecera queda como «Catálogo», sin número.
+- Bajo los filtros aparece un contador del resultado: «Mostrando 5 cursos» con «Todos» y «Mostrando 2 cursos de ilustración» con un filtro activo. Usa el singular cuando hay un solo curso.
+- Va en texto pequeño piedra oscura. Al cambiar de filtro, los lectores de pantalla lo anuncian sin interrumpir, así quien no ve la cuadrícula sabe cuántos cursos quedan.
+
 **Pendiente para la fase 3.** El caso «ningún curso coincide con el filtro» no se ha diseñado todavía.

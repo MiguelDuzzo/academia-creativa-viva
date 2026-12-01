@@ -5,6 +5,7 @@ import { SiteShell } from "@/components/site/SiteLayout";
 import { Rotulo, TarjetaCurso } from "@/components/sistema";
 import { cursosPublicados } from "@/data/mock";
 import { cn } from "@/lib/utils";
+import { categoriasCatalogo, textoResultado } from "@/lib/catalogo";
 
 export const Route = createFileRoute("/cursos/")({
   head: () => ({
@@ -26,7 +27,7 @@ export const Route = createFileRoute("/cursos/")({
   component: Cursos,
 });
 
-const cats = ["Todos", "Diseño", "Ilustración", "Branding", "Herramientas"] as const;
+const cats = categoriasCatalogo;
 
 function Cursos() {
   const [cat, setCat] = useState<(typeof cats)[number]>("Todos");
@@ -35,7 +36,7 @@ function Cursos() {
     <SiteShell>
       <section className="container-ed pb-8 pt-12 md:pt-16">
         <div className="space-y-4">
-          <Rotulo>Catálogo · {cursosPublicados.length} cursos de ejemplo</Rotulo>
+          <Rotulo>Catálogo</Rotulo>
           <h1 className="texto-h1 max-w-3xl">
             Elige por dónde <em>empezar</em>.
           </h1>
@@ -69,6 +70,10 @@ function Cursos() {
             );
           })}
         </div>
+        {/* Contador vivo: se anuncia a lectores de pantalla al cambiar de filtro. */}
+        <p className="texto-pequeno mt-4 text-texto-suave" aria-live="polite">
+          {textoResultado(lista.length, cat)}
+        </p>
       </section>
       <section className="container-ed grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
         {lista.map((c) => (
