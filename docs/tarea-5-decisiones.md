@@ -237,7 +237,20 @@ Hemos mantenido la composición, los textos y el tono editorial. Solo cambia el 
 - **Ajuste tras la revisión: la lección actual siempre a la vista.** Antes, en cursos largos, la lección en curso quedaba fuera del panel y había que buscarla. Ahora, al cargar la lección y al abrir el temario en el móvil, el panel se desplaza solo hasta dejarla centrada (o tan cerca del centro como permita la lista). Si después se cambia a una lección que no se ve, el panel también la acerca. El movimiento es suave, pero instantáneo para quien tiene activado «reducir movimiento». Solo se mueve el panel del temario: la página no salta y el foco del teclado no cambia de sitio.
 - No ha cambiado qué lecciones puede ver cada persona: la comprobación de matrícula sigue intacta.
 
+**Decisión de producto tras la revisión: barra de compra fija en el móvil.**
+
+*El problema.* En el móvil la ficha se muestra en una sola columna y la tarjeta de compra quedaba al final, después del temario y de las preguntas frecuentes. Quien quería comprar tenía que recorrer toda la página para encontrar el botón.
+
+*La solución.* En pantallas por debajo de tableta, una barra fija en la parte inferior muestra el precio (en Fraunces, como el precio destacado) y el botón principal «Comprar curso», que abre la misma compra de demostración.
+
+*Cómo se comporta.*
+- Aparece cuando la tarjeta de compra original no está a la vista y se oculta en cuanto vuelve a verse. Así nunca hay dos botones «Comprar» en pantalla y se mantiene la regla de un solo botón principal.
+- Mientras está oculta no se puede alcanzar con el teclado ni la leen los lectores de pantalla.
+- Respeta el área segura inferior de los móviles sin botón físico, para que la barra de inicio del sistema no la tape.
+- La página reserva al final el espacio de la barra, así que el pie se lee entero.
+- Nunca tapa el foco del teclado. Si un elemento enfocado quedaría debajo, la página se desplaza lo justo para mostrarlo (comprobado recorriendo toda la ficha con el tabulador).
+- En tableta y ordenador no cambia nada: la tarjeta de compra sigue fija en la columna derecha.
+
 **Pendiente.**
-- En el móvil, la tarjeta de compra aparece al final de la ficha, después de las preguntas frecuentes. Conviene valorar una barra de compra fija o subir la tarjeta.
 - El aviso de «lección sin matrícula» se diseña en la fase 3.
 - El resto de la lección (reproductor, los dos botones coral y los materiales) se migra en su propio bloque.

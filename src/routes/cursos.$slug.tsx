@@ -1,5 +1,5 @@
 import { createFileRoute, Link, notFound, useNavigate } from "@tanstack/react-router";
-import { useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { matricularCursoDemo } from "@/lib/demo-store";
 import {
@@ -34,7 +34,7 @@ import {
   BreadcrumbSeparator,
 } from "@/components/ui/breadcrumb";
 import { SiteShell } from "@/components/site/SiteLayout";
-import { Boton, Etiqueta, EtiquetaDemo, TarjetaCurso } from "@/components/sistema";
+import { BarraCompra, Boton, Etiqueta, EtiquetaDemo, TarjetaCurso } from "@/components/sistema";
 import { faqs, formatEuro, getCurso, getRelacionados } from "@/data/mock";
 import { cn } from "@/lib/utils";
 
@@ -76,9 +76,97 @@ const claseMiga = cn(
 // Los disparadores del acordeón (shadcn) no traen foco visible; se añade el del sistema.
 const claseDisparador = cn("rounded-campo hover:no-underline", claseFoco);
 
+/** Ejecuta `alTerminar` cuando la página deja de desplazarse (scroll-behavior: smooth). */
+function trasDesplazamiento(alTerminar: () => void) {
+  let previo = Number.NaN;
+  let estables = 0;
+  let fotogramas = 0;
+  const mirar = () => {
+    estables = window.scrollY === previo ? estables + 1 : 0;
+    previo = window.scrollY;
+    fotogramas++;
+    if (estables >= 3 || fotogramas > 90) alTerminar();
+    else requestAnimationFrame(mirar);
+  };
+  requestAnimationFrame(mirar);
+}
+
+/**
+ * Barra de compra móvil: visible solo mientras la tarjeta de compra original no se ve (así
+ * nunca hay dos botones «Comprar» a la vista).
+ *
+ * El foco del teclado nunca queda debajo de la barra: scroll-padding-bottom reserva su altura
+ * y, como la barra puede aparecer justo después de que el navegador desplace la página hacia
+ * el elemento enfocado, al terminar cada desplazamiento se comprueba y, si hace falta, se
+ * desplaza la página lo justo. El foco no se mueve.
+ */
+function useBarraCompra() {
+  const tarjetaRef = useRef<HTMLDivElement>(null);
+  const barraRef = useRef<HTMLDivElement>(null);
+  // Sin observador (SSR o navegador antiguo) la barra no aparece: la tarjeta sigue ahí.
+  const [tarjetaVisible, setTarjetaVisible] = useState(true);
+  // Copia síncrona del estado para las comprobaciones de foco.
+  const barraVisibleRef = useRef(false);
+
+  // Destapa `elemento` si queda bajo la barra (con su posición final, no la de la animación).
+  const destapar = useCallback((elemento: Element | null) => {
+    const barra = barraRef.current;
+    if (!(elemento instanceof HTMLElement) || !barra || barra.contains(elemento)) return;
+    // En escritorio la barra no se muestra (md:hidden) y su altura es 0.
+    if (!barraVisibleRef.current || barra.offsetHeight === 0) return;
+    const caja = elemento.getBoundingClientRect();
+    const limite = window.innerHeight - barra.offsetHeight - 8;
+    if (caja.bottom <= limite || caja.top >= window.innerHeight) return;
+    // Lo justo para destaparlo, sin llegar a esconder su parte superior.
+    const delta = Math.min(caja.bottom - limite, Math.max(0, caja.top - 8));
+    if (delta <= 0) return;
+    const reducir = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    window.scrollBy({ top: delta, behavior: reducir ? "auto" : "smooth" });
+  }, []);
+
+  useEffect(() => {
+    const tarjeta = tarjetaRef.current;
+    if (!tarjeta || typeof IntersectionObserver === "undefined") return;
+    const observador = new IntersectionObserver((entradas) => {
+      const entrada = entradas.at(-1);
+      if (!entrada) return;
+      barraVisibleRef.current = !entrada.isIntersecting;
+      setTarjetaVisible(entrada.isIntersecting);
+    });
+    observador.observe(tarjeta);
+    return () => observador.disconnect();
+  }, []);
+
+  useEffect(() => {
+    const alEnfocar = (evento: FocusEvent) => {
+      const elemento = evento.target as Element | null;
+      trasDesplazamiento(() => destapar(elemento));
+    };
+    document.addEventListener("focusin", alEnfocar);
+    return () => document.removeEventListener("focusin", alEnfocar);
+  }, [destapar]);
+
+  useEffect(() => {
+    const alto = barraRef.current?.offsetHeight ?? 0;
+    if (tarjetaVisible || alto === 0) return;
+    const html = document.documentElement;
+    const previo = html.style.scrollPaddingBottom;
+    html.style.scrollPaddingBottom = `${alto + 8}px`;
+    // La barra acaba de aparecer: comprueba también el foco de teclado actual.
+    const activo = document.activeElement;
+    if (activo?.matches(":focus-visible")) trasDesplazamiento(() => destapar(activo));
+    return () => {
+      html.style.scrollPaddingBottom = previo;
+    };
+  }, [tarjetaVisible, destapar]);
+
+  return { tarjetaRef, barraRef, barraVisible: !tarjetaVisible };
+}
+
 function Detalle() {
   const { curso } = Route.useLoaderData();
   const [open, setOpen] = useState(false);
+  const { tarjetaRef, barraRef, barraVisible } = useBarraCompra();
   const navigate = useNavigate();
   const relacionados = getRelacionados(curso.slug);
 
@@ -101,7 +189,7 @@ function Detalle() {
   ];
 
   return (
-    <SiteShell>
+    <SiteShell espacioBarraInferior>
       <div className="container-ed pt-4">
         <Breadcrumb aria-label="Migas de pan">
           <BreadcrumbList className="gap-0 text-14 sm:gap-0">
@@ -267,7 +355,10 @@ function Detalle() {
 
         {/* Tarjeta de compra: «Comprar curso» es el único botón principal de la pantalla. */}
         <aside className="lg:sticky lg:top-24 lg:self-start" aria-labelledby="compra">
-          <div className="space-y-6 rounded-tarjeta border-2 border-tinta-900 bg-superficie p-6 md:p-8">
+          <div
+            ref={tarjetaRef}
+            className="space-y-6 rounded-tarjeta border-2 border-tinta-900 bg-superficie p-6 md:p-8"
+          >
             <div className="space-y-3">
               <EtiquetaDemo>Precio ficticio</EtiquetaDemo>
               <h2 id="compra" className="sr-only">
@@ -307,6 +398,13 @@ function Detalle() {
           ))}
         </div>
       </section>
+
+      <BarraCompra
+        ref={barraRef}
+        precio={formatEuro(curso.precio)}
+        visible={barraVisible}
+        onComprar={() => setOpen(true)}
+      />
 
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="rounded-tarjeta border-2 border-tinta-900 sm:max-w-md">

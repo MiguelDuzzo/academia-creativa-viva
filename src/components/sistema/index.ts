@@ -3,6 +3,7 @@ export { Boton, botonVariantes, type BotonProps } from "./Boton";
 export { Campo, AreaTexto, type CampoProps, type AreaTextoProps } from "./Campo";
 export { Etiqueta, EtiquetaDemo, Rotulo } from "./Etiqueta";
 export { BarraProgreso } from "./BarraProgreso";
+export { BarraCompra } from "./BarraCompra";
 export { TarjetaCurso, TarjetaProgreso } from "./Tarjetas";
 export {
   NavPublica,

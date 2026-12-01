@@ -4,6 +4,7 @@ import { Logo } from "./Brand";
 import { useAuth } from "@/lib/auth";
 import { destinoPorRol } from "@/lib/auth-helpers";
 import { NavPublica, type CuentaNavegacion } from "@/components/sistema";
+import { cn } from "@/lib/utils";
 
 // La cabecera conserva la lógica de sesión: solo el perfil persistido de la sesión actual
 // decide el destino de «Mi panel». La presentación la pone NavPublica (sistema de diseño).
@@ -93,9 +94,21 @@ function ColumnaPie({ titulo, enlaces }: { titulo: string; enlaces: { to: RutaPi
   );
 }
 
-export function SiteShell({ children }: { children: ReactNode }) {
+export function SiteShell({
+  children,
+  espacioBarraInferior = false,
+}: {
+  children: ReactNode;
+  /** Reserva al final, en el móvil, el alto de una barra fija inferior (p. ej. BarraCompra). */
+  espacioBarraInferior?: boolean;
+}) {
   return (
-    <div className="min-h-screen">
+    <div
+      className={cn(
+        "min-h-screen",
+        espacioBarraInferior && "pb-[calc(5rem+env(safe-area-inset-bottom))] md:pb-0",
+      )}
+    >
       <SiteHeader />
       <main>{children}</main>
       <SiteFooter />

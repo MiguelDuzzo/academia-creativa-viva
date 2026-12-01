@@ -1,6 +1,7 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import {
+  BarraCompra,
   BarraProgreso,
   Boton,
   Campo,
@@ -114,5 +115,23 @@ describe("Lesson syllabus", () => {
   it("keeps completion readable on the dark panel", () => {
     render(<BarraProgreso valor={100} etiqueta="Progreso oscuro" sobreOscuro />);
     expect(screen.getByText("Completado")).toHaveClass("text-lavanda-300");
+  });
+});
+
+describe("Mobile purchase bar", () => {
+  it("is inert while hidden so it cannot take focus", () => {
+    const { container } = render(
+      <BarraCompra precio="189 €" visible={false} onComprar={() => {}} />,
+    );
+    expect(container.firstElementChild).toHaveAttribute("inert");
+  });
+
+  it("shows the price and opens the purchase when visible", () => {
+    const onComprar = vi.fn();
+    const { container } = render(<BarraCompra precio="189 €" visible onComprar={onComprar} />);
+    expect(container.firstElementChild).not.toHaveAttribute("inert");
+    expect(screen.getByText("189 €")).toHaveClass("font-display");
+    fireEvent.click(screen.getByRole("button", { name: "Comprar curso" }));
+    expect(onComprar).toHaveBeenCalledTimes(1);
   });
 });

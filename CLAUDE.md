@@ -87,7 +87,8 @@ También existen `text-12` … `text-64` con su interlineado por defecto.
 | `BarraProgreso` | `BarraProgreso.tsx` | `role="progressbar"`; al 100 % muestra «Completado». `sobreOscuro` para paneles tinta |
 | `TarjetaCurso`, `TarjetaProgreso` | `Tarjetas.tsx` | Catálogo y curso en progreso |
 | `NavPublica`, `NavAlumno` | `Navegacion.tsx` | De presentación: reciben datos por props y no leen la sesión. Usan consultas de contenedor (`@3xl:`) y menú desplegable en móvil. `ctaSecundario` pasa «Explorar cursos» a secundario (fichas de curso) |
-| `TemarioLeccion`, `HojaTemario` | `Temario.tsx` | Temario sobre panel tinta (barra lateral y Sheet móvil). De presentación: no decide el acceso. Actual en lavanda con `aria-current`; completadas con check lavanda y texto oculto |
+| `TemarioLeccion`, `HojaTemario` | `Temario.tsx` | Temario sobre panel tinta (barra lateral y Sheet móvil). De presentación: no decide el acceso. Actual en lavanda con `aria-current`; completadas con check lavanda y texto oculto. Al montarse centra la lección actual desplazando solo su contenedor |
+| `BarraCompra` | `BarraCompra.tsx` | Barra de compra fija del móvil (`md:hidden`), con precio en Fraunces y botón primario. De presentación: la ficha decide `visible` (cuando la tarjeta de compra no se ve) y evita que tape el foco. Usar con `SiteShell espacioBarraInferior` |
 | `Esqueleto`, `EsqueletoTarjeta`, `EstadoVacio`, `MensajeError` | `Estados.tsx` | Estados de carga, vacío y error para la fase 3 |
 
 La prop `estado` (`"hover"` / `"foco"`) de `Boton` y `Campo` solo sirve para documentar estados en `/sistema-diseno`.

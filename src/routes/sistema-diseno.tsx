@@ -7,6 +7,7 @@ import { cursosPublicados } from "@/data/mock";
 import { cn } from "@/lib/utils";
 import {
   AreaTexto,
+  BarraCompra,
   BarraProgreso,
   Boton,
   Campo,
@@ -727,6 +728,21 @@ function SeccionTarjetas() {
         {segundo && <TarjetaCurso curso={segundo} />}
         {primero && <TarjetaProgreso curso={primero} progreso={65} />}
         {segundo && <TarjetaProgreso curso={segundo} progreso={100} />}
+      </div>
+      <div className="space-y-4">
+        <Subtitulo>Barra de compra (móvil)</Subtitulo>
+        <p className="texto-cuerpo max-w-2xl text-texto-suave">
+          Fija abajo en la ficha de curso, solo por debajo de tableta y solo mientras la tarjeta de
+          compra no se ve. Respeta el área segura inferior y nunca tapa el foco del teclado.
+        </p>
+        <Marco titulo="Móvil · barra de compra visible" movil>
+          <BarraCompra
+            fija={false}
+            visible
+            precio="189 €"
+            onComprar={() => toast("Ejemplo: aquí se abriría la compra.")}
+          />
+        </Marco>
       </div>
     </Seccion>
   );
