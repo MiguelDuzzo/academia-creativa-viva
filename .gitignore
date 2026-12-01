@@ -16,6 +16,13 @@ dist-ssr
 .nitro
 *.local
 
+# Variables de entorno: nunca en el repositorio
+.env
+.env.*
+
+# Salida local del preset de Vercel (Nitro)
+.vercel/
+
 # Wrangler / Cloudflare
 .wrangler/
 .dev.vars
