@@ -49,16 +49,21 @@ function Envoltorio({
           {ayuda}
         </p>
       )}
-      {error && (
-        <p
-          id={`${id}-error`}
-          className="flex items-start gap-2 font-sans text-14 font-medium text-error"
-        >
-          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-          <span>{error}</span>
-        </p>
-      )}
+      {error && <ErrorCampo id={`${id}-error`}>{error}</ErrorCampo>}
     </div>
+  );
+}
+
+/**
+ * Mensaje de error de un control, debajo de él: coral oscuro, siempre con icono y texto.
+ * El control debe enlazarlo con aria-describedby={id} y marcarse con aria-invalid.
+ */
+export function ErrorCampo({ id, children }: { id: string; children: React.ReactNode }) {
+  return (
+    <p id={id} className="flex items-start gap-2 font-sans text-14 font-medium text-error">
+      <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+      <span>{children}</span>
+    </p>
   );
 }
 
@@ -67,24 +72,39 @@ function descritoPor(id: string, ayuda?: string, error?: string) {
 }
 
 export type CampoProps = BaseCampo &
-  Omit<React.InputHTMLAttributes<HTMLInputElement>, "id"> & { id?: string };
+  Omit<React.InputHTMLAttributes<HTMLInputElement>, "id"> & {
+    id?: string;
+    /** Botón dentro del campo, a la derecha (p. ej. mostrar contraseña). Debe medir 44px. */
+    accionFinal?: React.ReactNode;
+  };
 
 export const Campo = React.forwardRef<HTMLInputElement, CampoProps>(
-  ({ etiqueta, ayuda, error, estado, id, className, required, ...props }, ref) => {
+  ({ etiqueta, ayuda, error, estado, id, className, required, accionFinal, ...props }, ref) => {
     const generado = React.useId();
     const campoId = id ?? generado;
+    const control = (
+      <input
+        ref={ref}
+        id={campoId}
+        required={required}
+        aria-invalid={error ? true : undefined}
+        aria-describedby={descritoPor(campoId, ayuda, error)}
+        data-estado={estado}
+        className={cn(claseControl, "h-12", accionFinal && "pr-14", className)}
+        {...props}
+      />
+    );
     return (
       <Envoltorio id={campoId} etiqueta={etiqueta} ayuda={ayuda} error={error} requerido={required}>
-        <input
-          ref={ref}
-          id={campoId}
-          required={required}
-          aria-invalid={error ? true : undefined}
-          aria-describedby={descritoPor(campoId, ayuda, error)}
-          data-estado={estado}
-          className={cn(claseControl, "h-12", className)}
-          {...props}
-        />
+        {accionFinal ? (
+          <div className="relative">
+            {control}
+            {/* Campo de 48px: un botón de 44px cabe con 2px de margen. */}
+            <div className="absolute inset-y-0 right-0.5 flex items-center">{accionFinal}</div>
+          </div>
+        ) : (
+          control
+        )}
       </Envoltorio>
     );
   },

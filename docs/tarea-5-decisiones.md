@@ -254,3 +254,37 @@ Hemos mantenido la composición, los textos y el tono editorial. Solo cambia el 
 **Pendiente.**
 - El aviso de «lección sin matrícula» se diseña en la fase 3.
 - El resto de la lección (reproductor, los dos botones coral y los materiales) se migra en su propio bloque.
+
+### Bloque 5 · Acceso y registro
+
+Hemos mantenido los textos, el comportamiento y la seguridad del formulario. Cambia solo la presentación: la forma de iniciar sesión, de crear la cuenta y de volver al curso de origen no se ha tocado.
+
+**Una misma familia.** Las dos pantallas comparten composición, ancho (512 px) y escala de títulos:
+- enlace para volver al curso;
+- rótulo con línea coral («Iniciar sesión» o «Crear cuenta»), que sustituye a la etiqueta «Área personal» / «Nueva cuenta» de borde discontinuo, reservada para los datos de demostración;
+- título H1 y una frase de entrada;
+- el formulario dentro de una tarjeta blanca de radio 20 px.
+
+Antes había, además, una línea suelta «Iniciar sesión» / «Crea tu cuenta» que repetía el rótulo.
+
+**Errores que se ven y se oyen.**
+- Cada error aparece debajo de su campo, en coral oscuro, con icono y texto, y el borde del campo pasa a coral oscuro. Antes era solo texto rojo y el campo no cambiaba.
+- Cada mensaje está asociado a su campo, así que el lector de pantalla lo lee al llegar a él.
+- Arriba del formulario, un aviso con icono resume el problema («Revisa los campos indicados…» o el error de conexión o de credenciales).
+- La ayuda «Al menos 8 caracteres» sube de 12 a 14 px y se sustituye por el error cuando lo hay, en lugar de mostrarse los dos.
+
+**Todo se puede tocar con el dedo.**
+- El botón de mostrar la contraseña pasa de 40 a 44 px. Su nombre es siempre «Mostrar contraseña» y anuncia si está activado, en lugar de cambiar de nombre en cada pulsación.
+- «Volver al curso», «Crear cuenta» e «Iniciar sesión» pasan de unos 20 px de alto a 44 px.
+- La casilla de confirmación crece de 16 a 20 px; su texto también la marca, así que la zona pulsable mide 44 px de alto.
+
+**Un solo botón principal, con estado de carga.**
+- «Entrar» o «Crear cuenta» es el único botón coral de la pantalla. Como en la ficha de curso, el botón «Explorar cursos» de la cabecera pasa a secundario en estas dos páginas.
+- Al enviar, el botón conserva su color, muestra un indicador y el texto «Entrando…» o «Creando cuenta…», y no admite un segundo envío. Antes se volvía gris y parecía roto.
+- Hasta que la página está lista, el botón sigue desactivado, como antes, para que las credenciales nunca viajen en un envío del navegador sin JavaScript.
+
+**Adiós al verde.** El mensaje «Sesión iniciada» usa lavanda oscura con icono de check. El aviso de «Comprueba tu correo» va en un recuadro lavanda claro con icono de sobre.
+
+**Pendiente.**
+- No existe «¿Olvidaste tu contraseña?». Añadirlo requiere una pantalla nueva y el flujo de recuperación de Supabase, fuera del alcance de esta tarea.
+- Al enviar el registro vacío, el foco va al campo Email en lugar de a Nombre, el primero con error. Lo decide la validación, que no se ha tocado en esta tarea.

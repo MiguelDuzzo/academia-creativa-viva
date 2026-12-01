@@ -82,7 +82,7 @@ También existen `text-12` … `text-64` con su interlineado por defecto.
 | Componente | Archivo | Notas |
 |---|---|---|
 | `Boton` | `Boton.tsx` | `variante`: `primario` / `secundario` / `terciario`; `tamano`: `md` / `lg` / `icono`; `cargando` + `textoCargando`; `asChild` para envolver un `Link` |
-| `Campo`, `AreaTexto` | `Campo.tsx` | `etiqueta`, `ayuda`, `error` (enlazados con `aria-describedby` / `aria-invalid`) |
+| `Campo`, `AreaTexto`, `ErrorCampo` | `Campo.tsx` | `etiqueta`, `ayuda`, `error` (enlazados con `aria-describedby` / `aria-invalid`); `accionFinal` para un botón de 44px dentro del campo (mostrar contraseña). `ErrorCampo` es el mensaje de error con icono para otros controles |
 | `Etiqueta`, `EtiquetaDemo`, `Rotulo` | `Etiqueta.tsx` | Etiquetas en lavanda, piedra o tinta; rótulo con acento coral decorativo |
 | `BarraProgreso` | `BarraProgreso.tsx` | `role="progressbar"`; al 100 % muestra «Completado». `sobreOscuro` para paneles tinta |
 | `TarjetaCurso`, `TarjetaProgreso` | `Tarjetas.tsx` | Catálogo y curso en progreso |

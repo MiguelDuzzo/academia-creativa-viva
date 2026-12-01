@@ -1,12 +1,10 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
-import { Eye, EyeOff, ArrowLeft, ArrowRight, LoaderCircle } from "lucide-react";
+import { AlertCircle, ArrowLeft, ArrowRight, CheckCircle2, Eye, EyeOff, Mail } from "lucide-react";
 import { toast } from "sonner";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
-import { DemoTag } from "./Brand";
+import { Boton, Campo, ErrorCampo, Rotulo } from "@/components/sistema";
+import { cn } from "@/lib/utils";
 import { SiteShell } from "./SiteLayout";
 import { getCurso } from "@/data/mock";
 import { loginSchema, registroSchema, type DestinoLogin } from "@/lib/demo-access";
@@ -73,7 +71,10 @@ export function AuthAccessForm({
     if (estado !== "listo") return;
     const form = event.currentTarget;
     const datos = leerCampos(form, registro ? CAMPOS_REGISTRO : CAMPOS_LOGIN);
-    const resultado = (registro ? registroSchema : loginSchema).safeParse({ ...datos, condiciones });
+    const resultado = (registro ? registroSchema : loginSchema).safeParse({
+      ...datos,
+      condiciones,
+    });
     if (!resultado.success) {
       const next: Record<string, string> = {};
       for (const issue of resultado.error.issues) {
@@ -90,9 +91,10 @@ export function AuthAccessForm({
     setErrores({});
     setErrorGeneral(null);
     setEstado("enviando");
-    const nombre = "nombre" in resultado.data && typeof resultado.data.nombre === "string"
-      ? resultado.data.nombre.trim()
-      : null;
+    const nombre =
+      "nombre" in resultado.data && typeof resultado.data.nombre === "string"
+        ? resultado.data.nombre.trim()
+        : null;
     try {
       if (registro) {
         if (nombre === null) throw new Error("Faltan los datos de registro.");
@@ -112,7 +114,9 @@ export function AuthAccessForm({
           // Con confirmación por correo, Supabase puede devolver un usuario sin
           // identidades cuando el email ya estaba registrado.
           if (Array.isArray(user.identities) && user.identities.length === 0) {
-            setErrores({ email: "Este email ya tiene una cuenta. Inicia sesión o utiliza otro email." });
+            setErrores({
+              email: "Este email ya tiene una cuenta. Inicia sesión o utiliza otro email.",
+            });
             setEstado("listo");
             form.querySelector<HTMLElement>("#email")?.focus();
             return;
@@ -147,74 +151,199 @@ export function AuthAccessForm({
     }
   }
 
+  // Presentación con el sistema de diseño (Campo, Boton, ErrorCampo). Los ids, tipos,
+  // autocompletado y la ausencia de `name` se mantienen: la lógica de envío no cambia.
   function field(id: string, label: string, password = false) {
     const error = errores[id];
-    return <div className="space-y-2" key={id}>
-      <Label htmlFor={id}>{label}</Label>
-      <div className="relative">
-        <Input id={id} type={password ? (visibles[id] ? "text" : "password") : id === "email" ? "email" : "text"}
-          autoComplete={password ? (registro ? "new-password" : "current-password") : id === "email" ? "email" : "name"}
-          required maxLength={id === "nombre" ? 80 : id === "email" ? 255 : 128}
-          aria-invalid={Boolean(error)} aria-describedby={error ? `${id}-error` : id === "password" && registro ? "password-help" : undefined}
-          className={`h-12 bg-card ${password ? "pr-12" : ""}`} disabled={estado !== "listo"} />
-        {password && <Button type="button" variant="ghost" size="icon" className="absolute right-1 top-1 h-10 w-10"
-          disabled={estado !== "listo"} aria-label={`${visibles[id] ? "Ocultar" : "Mostrar"} ${label.toLowerCase()}`}
-          aria-pressed={Boolean(visibles[id])} onClick={() => setVisibles((prev) => ({ ...prev, [id]: !prev[id] }))}>
-          {visibles[id] ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-        </Button>}
-      </div>
-      {id === "password" && registro && <p id="password-help" className="text-xs text-muted-foreground">Al menos 8 caracteres.</p>}
-      {error && <p id={`${id}-error`} className="text-sm text-destructive">{error}</p>}
-    </div>;
+    const visible = Boolean(visibles[id]);
+    return (
+      <Campo
+        key={id}
+        id={id}
+        etiqueta={label}
+        error={error}
+        ayuda={id === "password" && registro ? "Al menos 8 caracteres." : undefined}
+        type={password ? (visible ? "text" : "password") : id === "email" ? "email" : "text"}
+        autoComplete={
+          password
+            ? registro
+              ? "new-password"
+              : "current-password"
+            : id === "email"
+              ? "email"
+              : "name"
+        }
+        // aria-required en lugar de required: todos son obligatorios y así la etiqueta
+        // no repite «(obligatorio)» en cada campo.
+        aria-required="true"
+        maxLength={id === "nombre" ? 80 : id === "email" ? 255 : 128}
+        disabled={estado !== "listo"}
+        accionFinal={
+          password ? (
+            <Boton
+              variante="terciario"
+              tamano="icono"
+              className="[&_svg]:size-5"
+              disabled={estado !== "listo"}
+              // Nombre fijo; aria-pressed indica si la contraseña se está mostrando.
+              aria-label={`Mostrar ${label.toLowerCase()}`}
+              aria-pressed={visible}
+              onClick={() => setVisibles((prev) => ({ ...prev, [id]: !prev[id] }))}
+            >
+              {visible ? <EyeOff aria-hidden="true" /> : <Eye aria-hidden="true" />}
+            </Boton>
+          ) : undefined
+        }
+      />
+    );
   }
 
-  return <SiteShell>
-    <section className="container-ed py-12 md:py-16">
-      <div className="mx-auto max-w-lg">
-        <Link to={origen ? "/cursos/$slug" : "/cursos"} params={origen ? { slug: origen.slug } : {}} className="mb-8 inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground">
-          <ArrowLeft className="h-4 w-4" /> {origen ? "Volver al curso" : "Volver a cursos"}
-        </Link>
-        <header className="mb-8 space-y-4">
-          <DemoTag>{registro ? "Nueva cuenta" : "Área personal"}</DemoTag>
-          <h1 className="text-4xl font-light md:text-5xl">{registro ? <>Tu espacio para <em>crear</em>.</> : <>Qué bien verte <em>de nuevo</em>.</>}</h1>
-          <p className="text-muted-foreground">{registro ? "Crea tu cuenta" : "Iniciar sesión"}</p>
-          <p className="text-sm text-muted-foreground">{registro ? "Introduce tus datos para crear tu acceso a la academia." : "Accede con tu email y contraseña para continuar tu aprendizaje."}</p>
-          {origen && <p className="border-l-2 border-coral pl-3 text-sm">Curso seleccionado: {origen.titulo}</p>}
-        </header>
-        <form ref={formRef} noValidate onSubmit={submit} className="space-y-5" aria-busy={estado === "enviando"}>
-          {(Object.keys(errores).length > 0 || errorGeneral) && <div role="alert" className="space-y-1 text-sm text-destructive">
-            {errorGeneral ? <p>{errorGeneral}</p> : <p>Revisa los campos indicados antes de continuar.</p>}
-          </div>}
-          {registro && field("nombre", "Nombre")}
-          {field("email", "Email")}
-          {field("password", "Contraseña", true)}
-          {registro && field("confirmacion", "Confirmar contraseña", true)}
-          {registro && <div className="space-y-2">
-            <div className="flex items-start gap-3">
-              <Checkbox id="condiciones" checked={condiciones} onCheckedChange={(value) => setCondiciones(value === true)} disabled={estado !== "listo"}
-                aria-invalid={Boolean(errores["condiciones"])} aria-describedby={errores["condiciones"] ? "condiciones-error" : undefined} />
-              <Label htmlFor="condiciones" className="block text-sm font-normal leading-relaxed">He revisado los datos y confirmo que quiero crear esta cuenta.</Label>
-            </div>
-            {errores["condiciones"] && <p id="condiciones-error" className="text-sm text-destructive">{errores["condiciones"]}</p>}
-          </div>}
-          <div role="status" aria-live="polite" className="text-sm text-success">
-            {estado === "confirmado" ? "Sesión iniciada. Abriendo tu panel…" : estado === "enviando" ? (registro ? "Creando tu cuenta…" : "Comprobando tus datos…") : estado === "revisar-email" ? "Comprueba tu correo para confirmar la cuenta. Después podrás iniciar sesión." : null}
-          </div>
-          <Button variant="coral" size="lg" type="submit" className="w-full" disabled={!hidratado || estado !== "listo"}>
-            {estado === "enviando" ? <LoaderCircle className="motion-safe:animate-spin" /> : <ArrowRight />}
-            {estado === "confirmado" ? "Sesión iniciada" : estado === "enviando" ? (registro ? "Creando cuenta…" : "Entrando…") : estado === "revisar-email" ? "Confirma tu correo para continuar" : registro ? "Crear cuenta" : "Entrar"}
-          </Button>
-        </form>
-        {estado === "revisar-email" && <Button variant="outline" className="mt-4 w-full" asChild>
-          <Link to="/login" search={search}>Ir a iniciar sesión</Link>
-        </Button>}
-        <p className="mt-6 text-center text-sm text-muted-foreground">
-          {registro ? "¿Ya tienes cuenta? " : "¿Es tu primera vez? "}
-          <Link to={registro ? "/login" : "/registro"} search={search} className="font-semibold text-foreground underline underline-offset-4">
-            {registro ? "Iniciar sesión" : "Crear cuenta"}
+  const claseEnlace =
+    "inline-flex min-h-11 items-center gap-2 rounded-full font-sans text-14 underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foco";
+
+  const textoBoton =
+    estado === "confirmado"
+      ? "Sesión iniciada"
+      : estado === "revisar-email"
+        ? "Confirma tu correo para continuar"
+        : registro
+          ? "Crear cuenta"
+          : "Entrar";
+
+  return (
+    <SiteShell>
+      <section className="container-ed py-12 md:py-16">
+        {/* Login y registro comparten composición, ancho (512px) y escala de títulos. */}
+        <div className="mx-auto max-w-lg">
+          <Link
+            to={origen ? "/cursos/$slug" : "/cursos"}
+            params={origen ? { slug: origen.slug } : {}}
+            className={cn(
+              claseEnlace,
+              "mb-6 font-medium text-texto-suave hover:text-texto hover:underline",
+            )}
+          >
+            <ArrowLeft className="h-4 w-4" aria-hidden="true" />{" "}
+            {origen ? "Volver al curso" : "Volver a cursos"}
           </Link>
-        </p>
-      </div>
-    </section>
-  </SiteShell>;
+          <header className="mb-8 space-y-4">
+            <Rotulo>{registro ? "Crear cuenta" : "Iniciar sesión"}</Rotulo>
+            <h1 className="texto-h1">
+              {registro ? (
+                <>
+                  Tu espacio para <em>crear</em>.
+                </>
+              ) : (
+                <>
+                  Qué bien verte <em>de nuevo</em>.
+                </>
+              )}
+            </h1>
+            <p className="texto-cuerpo text-texto-suave">
+              {registro
+                ? "Introduce tus datos para crear tu acceso a la academia."
+                : "Accede con tu email y contraseña para continuar tu aprendizaje."}
+            </p>
+            {origen && (
+              <p className="texto-pequeno border-l-2 border-coral-500 pl-3 text-texto">
+                Curso seleccionado: {origen.titulo}
+              </p>
+            )}
+          </header>
+          <form
+            ref={formRef}
+            noValidate
+            onSubmit={submit}
+            className="space-y-6 rounded-tarjeta border border-borde-suave bg-superficie p-6 md:p-8"
+            aria-busy={estado === "enviando"}
+          >
+            {(Object.keys(errores).length > 0 || errorGeneral) && (
+              <div
+                role="alert"
+                className="texto-pequeno flex items-start gap-3 rounded-campo bg-error-fondo p-4 font-medium text-error"
+              >
+                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+                <p>{errorGeneral ?? "Revisa los campos indicados antes de continuar."}</p>
+              </div>
+            )}
+            {registro && field("nombre", "Nombre")}
+            {field("email", "Email")}
+            {field("password", "Contraseña", true)}
+            {registro && field("confirmacion", "Confirmar contraseña", true)}
+            {registro && (
+              <div className="space-y-2">
+                {/* La etiqueta también marca la casilla: zona pulsable de 44px de alto. */}
+                <div className="flex min-h-11 items-start gap-3">
+                  <Checkbox
+                    id="condiciones"
+                    checked={condiciones}
+                    onCheckedChange={(value) => setCondiciones(value === true)}
+                    disabled={estado !== "listo"}
+                    aria-invalid={Boolean(errores["condiciones"])}
+                    aria-describedby={errores["condiciones"] ? "condiciones-error" : undefined}
+                    className="mt-0.5 h-5 w-5 border-borde-control shadow-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foco focus-visible:ring-0 aria-invalid:border-2 aria-invalid:border-error"
+                  />
+                  <label htmlFor="condiciones" className="texto-pequeno cursor-pointer text-texto">
+                    He revisado los datos y confirmo que quiero crear esta cuenta.
+                  </label>
+                </div>
+                {errores["condiciones"] && (
+                  <ErrorCampo id="condiciones-error">{errores["condiciones"]}</ErrorCampo>
+                )}
+              </div>
+            )}
+            <div role="status" aria-live="polite">
+              {estado === "enviando" && (
+                // El botón ya muestra la carga; aquí solo se anuncia.
+                <p className="sr-only">
+                  {registro ? "Creando tu cuenta…" : "Comprobando tus datos…"}
+                </p>
+              )}
+              {estado === "confirmado" && (
+                <p className="texto-pequeno flex items-center gap-2 font-semibold text-progreso">
+                  <CheckCircle2 className="h-4 w-4" aria-hidden="true" /> Sesión iniciada. Abriendo
+                  tu panel…
+                </p>
+              )}
+              {estado === "revisar-email" && (
+                <p className="texto-pequeno flex items-start gap-3 rounded-campo bg-lavanda-100 p-4 text-texto">
+                  <Mail className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" /> Comprueba tu
+                  correo para confirmar la cuenta. Después podrás iniciar sesión.
+                </p>
+              )}
+            </div>
+            {/* Único botón principal de la pantalla. Desactivado hasta hidratar; mientras envía
+                conserva su color con indicador de carga (no admite un segundo envío). */}
+            <Boton
+              type="submit"
+              tamano="lg"
+              className="w-full"
+              disabled={!hidratado || estado === "confirmado" || estado === "revisar-email"}
+              cargando={estado === "enviando"}
+              textoCargando={registro ? "Creando cuenta…" : "Entrando…"}
+            >
+              <ArrowRight aria-hidden="true" /> {textoBoton}
+            </Boton>
+          </form>
+          {estado === "revisar-email" && (
+            <Boton variante="secundario" className="mt-4 w-full" asChild>
+              <Link to="/login" search={search}>
+                Ir a iniciar sesión
+              </Link>
+            </Boton>
+          )}
+          <p className="texto-pequeno mt-6 flex flex-wrap items-center justify-center gap-x-1 text-texto-suave">
+            {registro ? "¿Ya tienes cuenta?" : "¿Es tu primera vez?"}
+            <Link
+              to={registro ? "/login" : "/registro"}
+              search={search}
+              className={cn(claseEnlace, "px-2 font-semibold text-texto underline")}
+            >
+              {registro ? "Iniciar sesión" : "Crear cuenta"}
+            </Link>
+          </p>
+        </div>
+      </section>
+    </SiteShell>
+  );
 }

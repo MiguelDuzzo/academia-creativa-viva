@@ -27,8 +27,9 @@ export function SiteHeader() {
       rutaActual={pathname}
       cuenta={cuenta}
       busquedaAcceso={accesoSearch}
-      // En la ficha de curso, «Comprar curso» es el único botón principal.
-      ctaSecundario={Boolean(slug)}
+      // Pantallas con su propia acción principal única: «Comprar curso» en la ficha,
+      // «Entrar» y «Crear cuenta» en el acceso.
+      ctaSecundario={Boolean(slug) || pathname === "/login" || pathname === "/registro"}
       className="sticky top-0 z-40 bg-fondo/90 backdrop-blur-md"
     />
   );
