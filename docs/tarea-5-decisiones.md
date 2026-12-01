@@ -234,6 +234,7 @@ Hemos mantenido la composición, los textos y el tono editorial. Solo cambia el 
 - La barra de progreso es la del sistema (lavanda). Sobre el panel tinta su texto pasa a un tono claro para leerse bien.
 - En el móvil, el panel lateral tiene esquinas de 20 px, el título «Temario» en Fraunces, el nombre del curso y el progreso. El botón de cierre pasa de 16 a 44 px y dice «Cerrar» en lugar de «Close». Lo mismo se aplica al botón de cierre de todos los diálogos y paneles de la web.
 - El botón que abre el temario y el enlace «Panel» de la cabecera de la lección también miden 44 px.
+- **Ajuste tras la revisión: la lección actual siempre a la vista.** Antes, en cursos largos, la lección en curso quedaba fuera del panel y había que buscarla. Ahora, al cargar la lección y al abrir el temario en el móvil, el panel se desplaza solo hasta dejarla centrada (o tan cerca del centro como permita la lista). Si después se cambia a una lección que no se ve, el panel también la acerca. El movimiento es suave, pero instantáneo para quien tiene activado «reducir movimiento». Solo se mueve el panel del temario: la página no salta y el foco del teclado no cambia de sitio.
 - No ha cambiado qué lecciones puede ver cada persona: la comprobación de matrícula sigue intacta.
 
 **Pendiente.**

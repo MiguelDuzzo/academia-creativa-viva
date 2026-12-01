@@ -1,4 +1,4 @@
-import { useId } from "react";
+import { useEffect, useId, useRef } from "react";
 import { Check } from "lucide-react";
 import {
   Sheet,
@@ -30,6 +30,37 @@ function claseIndicador(completada: boolean, esActual: boolean) {
   return cn(base, "border-2", esActual ? "border-tinta-900" : "border-tinta-100");
 }
 
+/** Ancestro con desplazamiento vertical propio (la barra lateral o el Sheet), si existe. */
+function contenedorDesplazable(el: HTMLElement): HTMLElement | null {
+  for (let padre = el.parentElement; padre; padre = padre.parentElement) {
+    if (padre === document.body || padre === document.documentElement) return null;
+    const { overflowY } = getComputedStyle(padre);
+    if (overflowY === "auto" || overflowY === "scroll") return padre;
+  }
+  return null;
+}
+
+/**
+ * Centra la lección actual dentro del contenedor del temario. Solo desplaza ese contenedor
+ * (scrollTo, nunca scrollIntoView, que movería también la página) y no toca el foco.
+ * Suave, salvo con «reducir movimiento». Con `soloSiOculta`, no hace nada si ya se ve entera.
+ */
+function mostrarLeccionActual(nav: HTMLElement, soloSiOculta: boolean) {
+  const actual = nav.querySelector<HTMLElement>('[aria-current="step"]');
+  // Sin cajas (p. ej. la barra lateral oculta en el móvil) no hay nada que desplazar.
+  if (!actual || actual.getClientRects().length === 0) return;
+  const contenedor = contenedorDesplazable(nav);
+  if (!contenedor) return;
+  const caja = contenedor.getBoundingClientRect();
+  const fila = actual.getBoundingClientRect();
+  if (soloSiOculta && fila.top >= caja.top && fila.bottom <= caja.bottom) return;
+  const reducir = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
+  contenedor.scrollTo({
+    top: contenedor.scrollTop + (fila.top - caja.top) - (caja.height - fila.height) / 2,
+    behavior: reducir ? "auto" : "smooth",
+  });
+}
+
 /**
  * Temario de la lección sobre el panel tinta (barra lateral y Sheet móvil). De presentación:
  * recibe módulos, lección actual y estado de cada lección por props; no decide el acceso.
@@ -50,8 +81,21 @@ export function TemarioLeccion({
 }) {
   // Barra lateral y Sheet pueden convivir en el DOM: ids únicos por instancia.
   const idBase = useId();
+  // Al montarse (carga de la lección o apertura del Sheet) centra la lección actual; al
+  // cambiar de lección, solo desplaza si la nueva ha quedado fuera de la vista.
+  const navRef = useRef<HTMLElement>(null);
+  const primeraVez = useRef(true);
+  useEffect(() => {
+    const nav = navRef.current;
+    if (!nav) return;
+    const soloSiOculta = !primeraVez.current;
+    primeraVez.current = false;
+    // Un fotograma de espera: el Sheet ya tiene su tamaño definitivo.
+    const fotograma = requestAnimationFrame(() => mostrarLeccionActual(nav, soloSiOculta));
+    return () => cancelAnimationFrame(fotograma);
+  }, [actual]);
   return (
-    <nav aria-label="Temario del curso" className={cn("space-y-6", className)}>
+    <nav ref={navRef} aria-label="Temario del curso" className={cn("space-y-6", className)}>
       {modulos.map((modulo, i) => {
         const idModulo = `${idBase}-modulo-${i}`;
         return (
