@@ -1,9 +1,9 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { toast } from "sonner";
-import { ArrowRight, BookOpen, CheckCircle2, LogOut, PlayCircle, User, Layers } from "lucide-react";
+import { BookOpen, PlayCircle, User, Layers } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Logo, DemoTag, Pill, ProgressBar } from "@/components/site/Brand";
+import { BarraProgreso, NavAlumno, TarjetaProgreso, type VistaAlumno } from "@/components/sistema";
 import { cursos, getLecciones } from "@/data/mock";
 import { progresoDe, useCompletadas, useMatriculasDemo } from "@/lib/demo-store";
 import { cn } from "@/lib/utils";
@@ -52,11 +52,20 @@ function Alumno() {
   const completados = misCursos.filter((c) => c.progreso === 100).length;
   const enProgreso = misCursos.filter((c) => c.progreso > 0 && c.progreso < 100).length;
 
-  const menu = [
-    { id: "aprendizaje" as const, label: "Mi aprendizaje", icon: Layers },
-    { id: "cursos" as const, label: "Mis cursos", icon: BookOpen },
-    { id: "perfil" as const, label: "Mi perfil", icon: User },
+  const menu: readonly VistaAlumno[] = [
+    { id: "aprendizaje", label: "Mi aprendizaje", icono: Layers },
+    { id: "cursos", label: "Mis cursos", icono: BookOpen },
+    { id: "perfil", label: "Mi perfil", icono: User },
   ];
+  const rol = cargando
+    ? "Comprobando sesión"
+    : perfil
+      ? perfil.role === "admin"
+        ? "Administración"
+        : "Alumno"
+      : user
+        ? "Perfil no disponible"
+        : "Vista previa sin sesión";
 
   const logout = async () => {
     if (saliendo) return;
@@ -73,25 +82,15 @@ function Alumno() {
 
   return (
     <div className="min-h-screen bg-background">
-      <header className="border-b bg-card">
-        <div className="container-ed flex flex-wrap items-center justify-between gap-4 py-4">
-          <div className="flex items-center gap-3"><Logo /><DemoTag>Área de alumno</DemoTag></div>
-          <div className="flex items-center gap-3">
-            <div className="hidden max-w-xs text-right sm:block"><p className="break-words text-sm font-semibold">{nombre}</p><p className="text-xs text-muted-foreground">{cargando ? "Comprobando sesión" : perfil ? (perfil.role === "admin" ? "Administración" : "Alumno") : user ? "Perfil no disponible" : "Vista previa sin sesión"}</p></div>
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-lavender font-display italic">{iniciales}</div>
-          </div>
-        </div>
-        <nav className="container-ed flex gap-1 overflow-x-auto pb-0" aria-label="Área de alumno">
-          {menu.map((m) => (
-            <button key={m.id} onClick={() => setVista(m.id)} className={cn("inline-flex shrink-0 items-center gap-2 border-b-2 px-4 py-3 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring", vista === m.id ? "border-coral text-foreground" : "border-transparent text-muted-foreground hover:text-foreground")}>
-              <m.icon className="h-4 w-4" /> {m.label}
-            </button>
-          ))}
-          <Button variant="ghost" onClick={logout} disabled={saliendo} className="ml-auto h-auto shrink-0 px-4 py-3 text-sm text-muted-foreground hover:text-destructive">
-            <LogOut className="h-4 w-4" /> {saliendo ? "Cerrando sesión…" : "Cerrar sesión"}
-          </Button>
-        </nav>
-      </header>
+      <NavAlumno
+        nombre={nombre}
+        rol={rol}
+        vistas={menu}
+        vistaActiva={vista}
+        onCambiarVista={(id) => setVista(id as Vista)}
+        onCerrarSesion={() => void logout()}
+        cerrandoSesion={saliendo}
+      />
 
       <main className="container-ed space-y-12 py-12">
         {vista === "aprendizaje" && (
@@ -117,7 +116,7 @@ function Alumno() {
                 <h2 className="text-3xl font-light">{destacado.curso.titulo}</h2>
                 <div className="space-y-2">
                   <div className="flex justify-between text-sm"><span>Progreso del curso</span><span className="font-semibold">{progreso} %</span></div>
-                  <ProgressBar value={progreso} className="bg-marfil-100/15" />
+                  <BarraProgreso valor={progreso} etiqueta={`Progreso de ${destacado.curso.titulo}`} mostrarTexto={false} sobreOscuro />
                 </div>
                 <p className="text-sm text-marfil-100/70">Siguiente lección: <span className="text-marfil-100">{siguiente.titulo}</span></p>
                 <Button variant="coral" size="lg" asChild>
@@ -131,20 +130,9 @@ function Alumno() {
         {(vista === "aprendizaje" || vista === "cursos") && (
           <section>
             <h2 className="mb-6 text-3xl font-light">Mis cursos</h2>
-            <div className="grid gap-6 md:grid-cols-3">
+            <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
               {misCursos.map(({ curso, progreso: p }) => (
-                <article key={curso.slug} className="card-ed lift overflow-hidden">
-                  <img src={curso.imagen} alt="" loading="lazy" className="aspect-[16/10] w-full object-cover" />
-                  <div className="space-y-4 p-6">
-                    <Pill>{curso.categoria}</Pill>
-                    <h3 className="text-lg leading-snug">{curso.titulo}</h3>
-                    <ProgressBar value={p} />
-                    <div className="flex items-center justify-between text-sm">
-                      <span className="text-muted-foreground">{p === 100 ? <span className="inline-flex items-center gap-1 text-success"><CheckCircle2 className="h-4 w-4" /> Completado</span> : `${p} % completado`}</span>
-                      <Link to="/alumno/leccion" search={{ curso: curso.slug }} className="inline-flex items-center gap-1 font-semibold hover:underline">{p === 100 ? "Repasar" : "Continuar"} <ArrowRight className="h-4 w-4" /></Link>
-                    </div>
-                  </div>
-                </article>
+                <TarjetaProgreso key={curso.slug} curso={curso} progreso={p} />
               ))}
             </div>
           </section>

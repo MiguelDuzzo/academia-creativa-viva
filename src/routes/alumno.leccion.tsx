@@ -150,9 +150,11 @@ function Leccion({ curso }: { curso: Curso }) {
               <p className="eyebrow acento mb-2 text-foreground">Lección {idx + 1} de {leccionesTotales.length}</p>
               <h1 className="text-3xl font-light md:text-4xl">{leccion.titulo}</h1>
             </div>
-            <Button variant={hecha ? "lavender" : "coral"} onClick={marcar} className="shrink-0">
-              <Check /> {hecha ? "Completada · deshacer" : "Marcar como completada"}
-            </Button>
+            {/* Secundario: «Siguiente» es el único botón principal de la lección. */}
+            <Boton variante="secundario" onClick={marcar} className="shrink-0">
+              <Check aria-hidden="true" />
+              {hecha ? "Completada · deshacer" : "Marcar como completada"}
+            </Boton>
           </div>
 
           <p className="max-w-2xl leading-relaxed text-muted-foreground">
