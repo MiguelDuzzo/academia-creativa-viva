@@ -3,7 +3,15 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { BookOpen, PlayCircle, User, Layers } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { BarraProgreso, NavAlumno, TarjetaProgreso, type VistaAlumno } from "@/components/sistema";
+import {
+  BarraProgreso,
+  Boton,
+  Esqueleto,
+  EstadoVacio,
+  NavAlumno,
+  TarjetaProgreso,
+  type VistaAlumno,
+} from "@/components/sistema";
 import { cursos, getLecciones } from "@/data/mock";
 import { progresoDe, useCompletadas, useMatriculasDemo } from "@/lib/demo-store";
 import { cn } from "@/lib/utils";
@@ -27,7 +35,47 @@ export const Route = createFileRoute("/alumno/")({
 });
 
 function AlumnoRoute() {
-  return <RequireAuth><Alumno /></RequireAuth>;
+  return (
+    <RequireAuth esqueleto={<EsqueletoPanel />} tituloError="No hemos podido cargar tu panel">
+      <Alumno />
+    </RequireAuth>
+  );
+}
+
+/** Carga del panel: la forma de la navegación, el saludo y las tarjetas de cursos. */
+function EsqueletoPanel() {
+  return (
+    <div className="min-h-screen bg-fondo" aria-hidden="true">
+      <div className="border-b border-borde-suave bg-superficie">
+        <div className="mx-auto flex min-h-18 max-w-7xl items-center justify-between px-4 md:px-8">
+          <Esqueleto className="h-7 w-44" />
+          <Esqueleto className="h-10 w-10 rounded-full" />
+        </div>
+      </div>
+      <div className="container-ed space-y-12 py-12">
+        <div className="space-y-3">
+          <Esqueleto className="h-4 w-40 rounded-full" />
+          <Esqueleto className="h-10 w-full max-w-xl" />
+        </div>
+        <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+          {[0, 1, 2].map((i) => (
+            <div
+              key={i}
+              className="overflow-hidden rounded-tarjeta border border-borde-suave bg-superficie"
+            >
+              <Esqueleto className="aspect-[16/10] w-full rounded-none" />
+              <div className="space-y-4 p-6">
+                <Esqueleto className="h-6 w-24 rounded-full" />
+                <Esqueleto className="h-6 w-4/5" />
+                <Esqueleto className="h-2 w-full rounded-full" />
+                <Esqueleto className="h-5 w-24" />
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
 }
 
 type Vista = "aprendizaje" | "cursos" | "perfil";
@@ -43,8 +91,16 @@ function Alumno() {
   const [saliendo, setSaliendo] = useState(false);
   const navigate = useNavigate();
   const completadas = useCompletadas();
-  const misCursos = cursos.filter((curso) => matriculas.includes(curso.id))
-    .map((curso) => ({ curso, progreso: progresoDe(completadas, curso) }));
+  // Solo en desarrollo: /alumno?vista=vacio muestra el estado vacío (las matrículas de
+  // demostración siempre empiezan con cursos). No cambia ninguna matrícula.
+  const forzarVacio =
+    import.meta.env.DEV && new URLSearchParams(window.location.search).get("vista") === "vacio";
+  const misCursos = forzarVacio
+    ? []
+    : cursos
+        .filter((curso) => matriculas.includes(curso.id))
+        .map((curso) => ({ curso, progreso: progresoDe(completadas, curso) }));
+  const sinCursos = misCursos.length === 0;
   const destacado = misCursos.find((c) => c.progreso < 100) ?? misCursos[0];
   const progreso = destacado?.progreso ?? 0;
   const lecciones = destacado ? getLecciones(destacado.curso) : [];
@@ -100,7 +156,8 @@ function Alumno() {
               <h1 className="text-4xl font-light md:text-6xl break-words">Hola, <em>{nombre}</em>. Sigamos creando.</h1>
             </section>
 
-            <section className="grid gap-4 sm:grid-cols-3">
+            {/* Sin cursos no se muestran cifras a cero. */}
+            <section className={cn("grid gap-4 sm:grid-cols-3", sinCursos && "hidden")}>
               {[[String(misCursos.length), "cursos adquiridos", "bg-card"], [String(enProgreso), "en progreso", "bg-lavender"], [String(completados), "completado", "bg-coral/25"]].map(([n, l, bg]) => (
                 <div key={l} className={cn("rounded-3xl border p-6", bg)}>
                   <p className="font-display text-5xl">{n}</p>
@@ -127,7 +184,20 @@ function Alumno() {
           </>
         )}
 
-        {(vista === "aprendizaje" || vista === "cursos") && (
+        {(vista === "aprendizaje" || vista === "cursos") && sinCursos && (
+          <EstadoVacio
+            icono={BookOpen}
+            titulo="Tu aprendizaje empieza aquí"
+            descripcion="Todavía no tienes cursos. Explora el catálogo y elige por dónde empezar."
+            accion={
+              <Boton asChild>
+                <Link to="/cursos">Explorar cursos</Link>
+              </Boton>
+            }
+          />
+        )}
+
+        {(vista === "aprendizaje" || vista === "cursos") && !sinCursos && (
           <section>
             <h2 className="mb-6 text-3xl font-light">Mis cursos</h2>
             <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">

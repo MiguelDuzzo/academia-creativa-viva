@@ -254,3 +254,72 @@ describe("RequireLessonAccess", () => {
     expect(screen.queryByTestId("leccion")).not.toBeInTheDocument();
   });
 });
+
+describe("Loading and error states (phase 3)", () => {
+  it("shows the screen's skeleton while loading, announced as a status", () => {
+    authState.current = estadoAuth({ cargando: true });
+    render(
+      <RequireAuth esqueleto={<div data-testid="esqueleto" />}>
+        <div data-testid="contenido" />
+      </RequireAuth>,
+    );
+    expect(screen.getByTestId("esqueleto")).toBeInTheDocument();
+    expect(screen.getByRole("status")).toHaveTextContent("Comprobando tu acceso…");
+    expect(screen.queryByTestId("contenido")).not.toBeInTheDocument();
+  });
+
+  it("explains a load failure without the technical message and retries", () => {
+    const estado = estadoAuth({ profileId: "otro", errorPerfil: "TypeError: Failed to fetch" });
+    estado.perfil = null as never;
+    estado.refrescarPerfil = vi.fn().mockResolvedValue(undefined);
+    authState.current = estado;
+    render(
+      <RequireAuth tituloError="No hemos podido cargar tu panel">
+        <div />
+      </RequireAuth>,
+    );
+    const alerta = screen.getByRole("alert");
+    expect(alerta).toHaveTextContent("No hemos podido cargar tu panel");
+    expect(alerta).not.toHaveTextContent("Failed to fetch");
+    screen.getByRole("button", { name: /Reintentar/ }).click();
+    expect(estado.refrescarPerfil).toHaveBeenCalledTimes(1);
+  });
+
+  it("retries the enrolment check from the lesson error", async () => {
+    authState.current = estadoAuth();
+    vi.mocked(comprobarAccesoLeccion).mockRejectedValueOnce(new Error("fallo simulado"));
+    renderWithQuery(
+      <RequireLessonAccess slug="identidad-visual">
+        <div data-testid="leccion" />
+      </RequireLessonAccess>,
+    );
+    const reintentar = await screen.findByRole("button", { name: /Reintentar/ });
+    vi.mocked(comprobarAccesoLeccion).mockResolvedValueOnce("permitir");
+    reintentar.click();
+    expect(await screen.findByTestId("leccion")).toBeInTheDocument();
+  });
+  it("stops loading and shows the error when the connection is lost", async () => {
+    const estado = estadoAuth({ cargandoPerfil: true });
+    estado.refrescarPerfil = vi.fn().mockResolvedValue(undefined);
+    authState.current = estado;
+    render(
+      <RequireAuth esqueleto={<div data-testid="esqueleto" />} tituloError="No hemos podido cargar tu panel">
+        <div />
+      </RequireAuth>,
+    );
+    expect(screen.getByTestId("esqueleto")).toBeInTheDocument();
+    const enLinea = vi.spyOn(navigator, "onLine", "get").mockReturnValue(false);
+    window.dispatchEvent(new Event("offline"));
+    const alerta = await screen.findByRole("alert");
+    expect(alerta).toHaveTextContent("No hemos podido cargar tu panel");
+    // Reintentar sin conexión: el error sigue a la vista y no se lanza una carga sin fin.
+    screen.getByRole("button", { name: /Reintentar/ }).click();
+    expect(await screen.findByRole("alert")).toBeInTheDocument();
+    expect(estado.refrescarPerfil).not.toHaveBeenCalled();
+    // Con conexión, Reintentar vuelve a pedir el perfil.
+    enLinea.mockReturnValue(true);
+    screen.getByRole("button", { name: /Reintentar/ }).click();
+    expect(estado.refrescarPerfil).toHaveBeenCalledTimes(1);
+    enLinea.mockRestore();
+  });
+});

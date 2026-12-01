@@ -288,3 +288,15 @@ Antes había, además, una línea suelta «Iniciar sesión» / «Crea tu cuenta�
 **Pendiente.**
 - No existe «¿Olvidaste tu contraseña?». Añadirlo requiere una pantalla nueva y el flujo de recuperación de Supabase, fuera del alcance de esta tarea.
 - Al enviar el registro vacío, el foco va al campo Email en lugar de a Nombre, el primero con error. Lo decide la validación, que no se ha tocado en esta tarea.
+
+## Fase 3 · Estados vacío, carga y error
+
+**Vacío: panel de alumno sin cursos.** En lugar de cifras a cero y secciones vacías, el panel muestra «Tu aprendizaje empieza aquí», una línea que explica qué falta y un único botón principal, «Explorar cursos», que lleva al catálogo. «Continuar aprendiendo» y las cifras no aparecen. Como las matrículas de demostración siempre empiezan con cursos, en el entorno de desarrollo se puede ver con `/alumno?vista=vacio`; en producción ese parámetro no existe y no cambia ninguna matrícula.
+
+**Carga: la forma del contenido, no un spinner.** Mientras se comprueban la sesión, el perfil o la matrícula, el panel y la lección muestran bloques grises con la forma de lo que va a aparecer (navegación, saludo y tarjetas de cursos; temario y reproductor). Antes era un spinner a pantalla completa. Los lectores de pantalla oyen «Comprobando tu acceso…».
+
+**Error: claro y con salida.** Si la carga falla, aparece el mensaje de error del sistema: «No hemos podido cargar tu panel» (o «la lección»), una explicación sin términos técnicos y el botón «Reintentar», que vuelve a lanzar la carga. Antes se mostraba el texto técnico del fallo.
+
+**Nunca cargando para siempre.** Sin conexión, las peticiones pueden quedarse esperando en lugar de fallar. Por eso, si el navegador avisa de que se ha perdido la conexión, o si la carga dura más de 15 segundos, se deja de esperar y se muestra el error. Reintentar sin conexión mantiene el error a la vista; con conexión, vuelve a cargar.
+
+**Catálogo.** Los cursos del catálogo forman parte de la propia web y no se piden a ningún servidor, así que no hay carga ni fallo que mostrar. No se ha añadido un estado artificial.

@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import {
   BarraProgreso,
   Boton,
+  Esqueleto,
   HojaTemario,
   TemarioLeccion,
   type ModuloTemario,
@@ -33,11 +34,37 @@ export const Route = createFileRoute("/alumno/leccion")({
 
 function LeccionRoute() {
   const { curso: slug } = Route.useSearch();
-  return <RequireAuth curso={slug}>
-    <RequireLessonAccess slug={slug}>
+  return <RequireAuth curso={slug} esqueleto={<EsqueletoLeccion />} tituloError="No hemos podido cargar la lección">
+    <RequireLessonAccess slug={slug} esqueleto={<EsqueletoLeccion />}>
       <LeccionAutorizada slug={slug} />
     </RequireLessonAccess>
   </RequireAuth>;
+}
+
+/** Carga de la lección: panel del temario, reproductor y título. */
+function EsqueletoLeccion() {
+  return (
+    <div className="flex min-h-screen bg-fondo" aria-hidden="true">
+      <div className="hidden w-80 shrink-0 space-y-4 bg-tinta-900 p-6 lg:block">
+        <Esqueleto className="h-6 w-3/4 bg-tinta-700" />
+        <Esqueleto className="h-2 w-full rounded-full bg-tinta-700" />
+        {[0, 1, 2, 3, 4, 5].map((i) => (
+          <Esqueleto key={i} className="h-11 w-full bg-tinta-700" />
+        ))}
+      </div>
+      <div className="min-w-0 flex-1">
+        <div className="flex min-h-18 items-center border-b border-borde-suave px-5 md:px-10">
+          <Esqueleto className="h-5 w-40" />
+        </div>
+        <div className="mx-auto max-w-4xl space-y-6 px-5 py-8 md:px-10">
+          <Esqueleto className="aspect-video w-full rounded-tarjeta" />
+          <Esqueleto className="h-4 w-32 rounded-full" />
+          <Esqueleto className="h-9 w-3/4" />
+          <Esqueleto className="h-4 w-full max-w-2xl" />
+        </div>
+      </div>
+    </div>
+  );
 }
 
 function LeccionAutorizada({ slug }: { slug: string }) {
