@@ -1,7 +1,8 @@
 import { createFileRoute, Link, notFound, useNavigate } from "@tanstack/react-router";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
-import { matricularCursoDemo } from "@/lib/demo-store";
+import { useAuth } from "@/lib/auth";
+import { crearCheckout } from "@/lib/pagos.functions";
 import {
   BarChart3,
   Check,
@@ -34,11 +35,21 @@ import {
   BreadcrumbSeparator,
 } from "@/components/ui/breadcrumb";
 import { SiteShell } from "@/components/site/SiteLayout";
-import { BarraCompra, Boton, Etiqueta, EtiquetaDemo, TarjetaCurso } from "@/components/sistema";
+import {
+  BarraCompra,
+  Boton,
+  Etiqueta,
+  EtiquetaDemo,
+  MensajeError,
+  TarjetaCurso,
+} from "@/components/sistema";
 import { faqs, formatEuro, getCurso, getRelacionados } from "@/data/mock";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/cursos/$slug")({
+  // Stripe vuelve aquí con ?pago=cancelado si el alumno abandona el pago.
+  validateSearch: (search: Record<string, unknown>): { pago?: "cancelado" } =>
+    search["pago"] === "cancelado" ? { pago: "cancelado" } : {},
   loader: ({ params }) => {
     const curso = getCurso(params.slug);
     if (!curso) throw notFound();
@@ -170,16 +181,41 @@ function Detalle() {
   const navigate = useNavigate();
   const relacionados = getRelacionados(curso.slug);
 
-  const confirmarMatricula = () => {
-    const nueva = matricularCursoDemo(curso.id);
-    setOpen(false);
-    toast.success(
-      nueva ? "Matrícula de demostración confirmada" : "Este curso ya está en tu panel",
-      {
-        description: `${curso.titulo}. No se ha realizado ningún pago.`,
-      },
-    );
-    navigate({ to: "/alumno" });
+  const { pago } = Route.useSearch();
+  const { session } = useAuth();
+  const [redirigiendo, setRedirigiendo] = useState(false);
+
+  const abrirCompra = () => {
+    // Sin sesión, primero se inicia sesión; el login conserva el curso de origen.
+    if (!session) {
+      void navigate({ to: "/login", search: { curso: curso.slug } });
+      return;
+    }
+    setOpen(true);
+  };
+
+  const irAlPago = async () => {
+    if (!session) return;
+    setRedirigiendo(true);
+    try {
+      const r = await crearCheckout({
+        data: { slug: curso.slug },
+        headers: { Authorization: `Bearer ${session.access_token}` },
+      });
+      if (r.tipo === "ya-matriculado") {
+        setOpen(false);
+        setRedirigiendo(false);
+        toast.success("Ya tienes este curso", { description: curso.titulo });
+        await navigate({ to: "/alumno/leccion", search: { curso: r.slug } });
+        return;
+      }
+      window.location.assign(r.url);
+    } catch {
+      setRedirigiendo(false);
+      toast.error("No hemos podido abrir el pago", {
+        description: "Inténtalo de nuevo en unos segundos. No se te ha cobrado nada.",
+      });
+    }
   };
 
   const datos = [
@@ -359,15 +395,22 @@ function Detalle() {
             ref={tarjetaRef}
             className="space-y-6 rounded-tarjeta border-2 border-tinta-900 bg-superficie p-6 md:p-8"
           >
+            {pago === "cancelado" && (
+              <MensajeError
+                titulo="El pago no se ha completado"
+                descripcion="No se te ha cobrado nada. Puedes intentarlo de nuevo cuando quieras."
+                onReintentar={abrirCompra}
+              />
+            )}
             <div className="space-y-3">
-              <EtiquetaDemo>Precio ficticio</EtiquetaDemo>
+              <EtiquetaDemo>Pago en modo test</EtiquetaDemo>
               <h2 id="compra" className="sr-only">
                 Comprar {curso.titulo}
               </h2>
               <p className="font-display text-44 font-normal">{formatEuro(curso.precio)}</p>
               <p className="texto-pequeno text-texto-suave">Pago único · IVA incluido</p>
             </div>
-            <Boton tamano="lg" className="w-full" onClick={() => setOpen(true)}>
+            <Boton tamano="lg" className="w-full" onClick={abrirCompra}>
               Comprar curso
             </Boton>
             <ul className="texto-pequeno space-y-3 border-t border-borde-suave pt-6">
@@ -403,19 +446,19 @@ function Detalle() {
         ref={barraRef}
         precio={formatEuro(curso.precio)}
         visible={barraVisible}
-        onComprar={() => setOpen(true)}
+        onComprar={abrirCompra}
       />
 
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="rounded-tarjeta border-2 border-tinta-900 sm:max-w-md">
           <DialogHeader className="space-y-3">
-            <EtiquetaDemo className="w-fit">Simulación</EtiquetaDemo>
+            <EtiquetaDemo className="w-fit">Modo test</EtiquetaDemo>
             <DialogTitle className="font-display text-2xl font-normal">
-              Compra de demostración: no se realizará ningún pago
+              Vas a pagar con Stripe
             </DialogTitle>
             <DialogDescription className="texto-pequeno text-texto-suave">
-              La matrícula es ficticia y solo se conserva durante esta demostración. No se procesa
-              ningún pago.
+              Te llevamos a la página de pago segura de Stripe. Está en modo test: usa la tarjeta
+              4242 4242 4242 4242, cualquier fecha futura y cualquier CVC.
             </DialogDescription>
           </DialogHeader>
           <div className="flex items-center gap-4 rounded-tarjeta bg-superficie-alterna p-4">
@@ -427,7 +470,9 @@ function Detalle() {
             <Boton variante="secundario" onClick={() => setOpen(false)}>
               Volver al curso
             </Boton>
-            <Boton onClick={confirmarMatricula}>Confirmar matrícula demo</Boton>
+            <Boton cargando={redirigiendo} textoCargando="Abriendo el pago…" onClick={irAlPago}>
+              Ir al pago
+            </Boton>
           </DialogFooter>
         </DialogContent>
       </Dialog>

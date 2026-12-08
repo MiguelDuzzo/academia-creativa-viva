@@ -17,8 +17,10 @@ import { Route as SistemaDisenoRouteImport } from './routes/sistema-diseno'
 import { Route as SobreRouteImport } from './routes/sobre'
 import { Route as AlumnoIndexRouteImport } from './routes/alumno.index'
 import { Route as AlumnoLeccionRouteImport } from './routes/alumno.leccion'
+import { Route as CompraExitoRouteImport } from './routes/compra.exito'
 import { Route as CursosIndexRouteImport } from './routes/cursos.index'
 import { Route as CursosSlugRouteImport } from './routes/cursos.$slug'
+import { Route as ApiStripeWebhookRouteImport } from './routes/api/stripe/webhook'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -60,6 +62,11 @@ const AlumnoLeccionRoute = AlumnoLeccionRouteImport.update({
   path: '/alumno/leccion',
   getParentRoute: () => rootRouteImport,
 } as any)
+const CompraExitoRoute = CompraExitoRouteImport.update({
+  id: '/compra/exito',
+  path: '/compra/exito',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const CursosIndexRoute = CursosIndexRouteImport.update({
   id: '/cursos/',
   path: '/cursos/',
@@ -68,6 +75,11 @@ const CursosIndexRoute = CursosIndexRouteImport.update({
 const CursosSlugRoute = CursosSlugRouteImport.update({
   id: '/cursos/$slug',
   path: '/cursos/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiStripeWebhookRoute = ApiStripeWebhookRouteImport.update({
+  id: '/api/stripe/webhook',
+  path: '/api/stripe/webhook',
   getParentRoute: () => rootRouteImport,
 } as any)
 
@@ -79,9 +91,11 @@ export interface FileRoutesByFullPath {
   '/sistema-diseno': typeof SistemaDisenoRoute
   '/sobre': typeof SobreRoute
   '/alumno/leccion': typeof AlumnoLeccionRoute
+  '/compra/exito': typeof CompraExitoRoute
   '/cursos/$slug': typeof CursosSlugRoute
   '/alumno/': typeof AlumnoIndexRoute
   '/cursos/': typeof CursosIndexRoute
+  '/api/stripe/webhook': typeof ApiStripeWebhookRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -91,9 +105,11 @@ export interface FileRoutesByTo {
   '/sistema-diseno': typeof SistemaDisenoRoute
   '/sobre': typeof SobreRoute
   '/alumno/leccion': typeof AlumnoLeccionRoute
+  '/compra/exito': typeof CompraExitoRoute
   '/cursos/$slug': typeof CursosSlugRoute
   '/alumno': typeof AlumnoIndexRoute
   '/cursos': typeof CursosIndexRoute
+  '/api/stripe/webhook': typeof ApiStripeWebhookRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -104,9 +120,11 @@ export interface FileRoutesById {
   '/sistema-diseno': typeof SistemaDisenoRoute
   '/sobre': typeof SobreRoute
   '/alumno/leccion': typeof AlumnoLeccionRoute
+  '/compra/exito': typeof CompraExitoRoute
   '/cursos/$slug': typeof CursosSlugRoute
   '/alumno/': typeof AlumnoIndexRoute
   '/cursos/': typeof CursosIndexRoute
+  '/api/stripe/webhook': typeof ApiStripeWebhookRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -118,9 +136,11 @@ export interface FileRouteTypes {
     | '/sistema-diseno'
     | '/sobre'
     | '/alumno/leccion'
+    | '/compra/exito'
     | '/cursos/$slug'
     | '/alumno/'
     | '/cursos/'
+    | '/api/stripe/webhook'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -130,9 +150,11 @@ export interface FileRouteTypes {
     | '/sistema-diseno'
     | '/sobre'
     | '/alumno/leccion'
+    | '/compra/exito'
     | '/cursos/$slug'
     | '/alumno'
     | '/cursos'
+    | '/api/stripe/webhook'
   id:
     | '__root__'
     | '/'
@@ -142,9 +164,11 @@ export interface FileRouteTypes {
     | '/sistema-diseno'
     | '/sobre'
     | '/alumno/leccion'
+    | '/compra/exito'
     | '/cursos/$slug'
     | '/alumno/'
     | '/cursos/'
+    | '/api/stripe/webhook'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -155,9 +179,11 @@ export interface RootRouteChildren {
   SistemaDisenoRoute: typeof SistemaDisenoRoute
   SobreRoute: typeof SobreRoute
   AlumnoLeccionRoute: typeof AlumnoLeccionRoute
+  CompraExitoRoute: typeof CompraExitoRoute
   CursosSlugRoute: typeof CursosSlugRoute
   AlumnoIndexRoute: typeof AlumnoIndexRoute
   CursosIndexRoute: typeof CursosIndexRoute
+  ApiStripeWebhookRoute: typeof ApiStripeWebhookRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -218,6 +244,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AlumnoLeccionRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/compra/exito': {
+      id: '/compra/exito'
+      path: '/compra/exito'
+      fullPath: '/compra/exito'
+      preLoaderRoute: typeof CompraExitoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/cursos/': {
       id: '/cursos/'
       path: '/cursos'
@@ -232,6 +265,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CursosSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/stripe/webhook': {
+      id: '/api/stripe/webhook'
+      path: '/api/stripe/webhook'
+      fullPath: '/api/stripe/webhook'
+      preLoaderRoute: typeof ApiStripeWebhookRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -243,9 +283,11 @@ const rootRouteChildren: RootRouteChildren = {
   SistemaDisenoRoute: SistemaDisenoRoute,
   SobreRoute: SobreRoute,
   AlumnoLeccionRoute: AlumnoLeccionRoute,
+  CompraExitoRoute: CompraExitoRoute,
   CursosSlugRoute: CursosSlugRoute,
   AlumnoIndexRoute: AlumnoIndexRoute,
   CursosIndexRoute: CursosIndexRoute,
+  ApiStripeWebhookRoute: ApiStripeWebhookRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
