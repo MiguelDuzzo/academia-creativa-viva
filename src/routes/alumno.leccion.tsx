@@ -1,5 +1,5 @@
 import { createFileRoute, notFound } from "@tanstack/react-router";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { ArrowLeft, Check, ChevronLeft, ChevronRight, Download, FileText, Play, Menu } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -16,6 +16,8 @@ import { getCurso, getLecciones, validarCursoLeccion, type Curso } from "@/data/
 import { progresoDe, toggleLeccion, useCompletadas } from "@/lib/demo-store";
 import { cn } from "@/lib/utils";
 import { EnlacePanel, RequireAuth, RequireLessonAccess } from "@/components/site/AuthGuard";
+import { useAuth } from "@/lib/auth";
+import { registrarAcceso } from "@/lib/alumno.functions";
 
 export const Route = createFileRoute("/alumno/leccion")({
   ssr: false,
@@ -92,6 +94,21 @@ function Leccion({ curso }: { curso: Curso }) {
   const completadas = useCompletadas();
   const [actual, setActual] = useState(() => (leccionesTotales.find((l) => !completadas.has(l.id)) ?? leccionesTotales[0])?.id ?? "");
   const [menu, setMenu] = useState(false);
+  const { session } = useAuth();
+  const token = useRef(session?.access_token);
+  token.current = session?.access_token;
+
+  // Último acceso al curso, para el recordatorio de actividad. Se registra al abrir el curso
+  // (RequireAuth garantiza la sesión); un token renovado no cuenta como acceso nuevo.
+  // Si falla, la lección sigue funcionando igual.
+  useEffect(() => {
+    if (!token.current) return;
+    void registrarAcceso({
+      data: { slug: curso.slug },
+      headers: { Authorization: `Bearer ${token.current}` },
+    }).catch(() => undefined);
+  }, [curso.slug]);
+
   const idx = leccionesTotales.findIndex((l) => l.id === actual);
   const leccion = leccionesTotales[idx];
   const hecha = completadas.has(actual);
