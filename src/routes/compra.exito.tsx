@@ -113,7 +113,7 @@ function Confirmacion() {
       </p>
       <h1 className="texto-h2">Ya tienes acceso a {estado.titulo}</h1>
       <p className="texto-cuerpo text-texto-suave">
-        Te hemos enviado un email con la confirmación y el enlace al curso.
+        Puedes empezar ahora. El curso ya está también en tu panel.
       </p>
       <div className="flex flex-wrap gap-3">
         <Boton asChild>
