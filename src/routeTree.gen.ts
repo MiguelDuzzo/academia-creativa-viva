@@ -17,6 +17,7 @@ import { Route as SistemaDisenoRouteImport } from './routes/sistema-diseno'
 import { Route as SobreRouteImport } from './routes/sobre'
 import { Route as AlumnoIndexRouteImport } from './routes/alumno.index'
 import { Route as AlumnoLeccionRouteImport } from './routes/alumno.leccion'
+import { Route as ApiRecordatoriosRouteImport } from './routes/api/recordatorios'
 import { Route as CompraExitoRouteImport } from './routes/compra.exito'
 import { Route as CursosIndexRouteImport } from './routes/cursos.index'
 import { Route as CursosSlugRouteImport } from './routes/cursos.$slug'
@@ -62,6 +63,11 @@ const AlumnoLeccionRoute = AlumnoLeccionRouteImport.update({
   path: '/alumno/leccion',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiRecordatoriosRoute = ApiRecordatoriosRouteImport.update({
+  id: '/api/recordatorios',
+  path: '/api/recordatorios',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const CompraExitoRoute = CompraExitoRouteImport.update({
   id: '/compra/exito',
   path: '/compra/exito',
@@ -91,6 +97,7 @@ export interface FileRoutesByFullPath {
   '/sistema-diseno': typeof SistemaDisenoRoute
   '/sobre': typeof SobreRoute
   '/alumno/leccion': typeof AlumnoLeccionRoute
+  '/api/recordatorios': typeof ApiRecordatoriosRoute
   '/compra/exito': typeof CompraExitoRoute
   '/cursos/$slug': typeof CursosSlugRoute
   '/alumno/': typeof AlumnoIndexRoute
@@ -105,6 +112,7 @@ export interface FileRoutesByTo {
   '/sistema-diseno': typeof SistemaDisenoRoute
   '/sobre': typeof SobreRoute
   '/alumno/leccion': typeof AlumnoLeccionRoute
+  '/api/recordatorios': typeof ApiRecordatoriosRoute
   '/compra/exito': typeof CompraExitoRoute
   '/cursos/$slug': typeof CursosSlugRoute
   '/alumno': typeof AlumnoIndexRoute
@@ -120,6 +128,7 @@ export interface FileRoutesById {
   '/sistema-diseno': typeof SistemaDisenoRoute
   '/sobre': typeof SobreRoute
   '/alumno/leccion': typeof AlumnoLeccionRoute
+  '/api/recordatorios': typeof ApiRecordatoriosRoute
   '/compra/exito': typeof CompraExitoRoute
   '/cursos/$slug': typeof CursosSlugRoute
   '/alumno/': typeof AlumnoIndexRoute
@@ -136,6 +145,7 @@ export interface FileRouteTypes {
     | '/sistema-diseno'
     | '/sobre'
     | '/alumno/leccion'
+    | '/api/recordatorios'
     | '/compra/exito'
     | '/cursos/$slug'
     | '/alumno/'
@@ -150,6 +160,7 @@ export interface FileRouteTypes {
     | '/sistema-diseno'
     | '/sobre'
     | '/alumno/leccion'
+    | '/api/recordatorios'
     | '/compra/exito'
     | '/cursos/$slug'
     | '/alumno'
@@ -164,6 +175,7 @@ export interface FileRouteTypes {
     | '/sistema-diseno'
     | '/sobre'
     | '/alumno/leccion'
+    | '/api/recordatorios'
     | '/compra/exito'
     | '/cursos/$slug'
     | '/alumno/'
@@ -179,6 +191,7 @@ export interface RootRouteChildren {
   SistemaDisenoRoute: typeof SistemaDisenoRoute
   SobreRoute: typeof SobreRoute
   AlumnoLeccionRoute: typeof AlumnoLeccionRoute
+  ApiRecordatoriosRoute: typeof ApiRecordatoriosRoute
   CompraExitoRoute: typeof CompraExitoRoute
   CursosSlugRoute: typeof CursosSlugRoute
   AlumnoIndexRoute: typeof AlumnoIndexRoute
@@ -244,6 +257,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AlumnoLeccionRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/recordatorios': {
+      id: '/api/recordatorios'
+      path: '/api/recordatorios'
+      fullPath: '/api/recordatorios'
+      preLoaderRoute: typeof ApiRecordatoriosRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/compra/exito': {
       id: '/compra/exito'
       path: '/compra/exito'
@@ -283,6 +303,7 @@ const rootRouteChildren: RootRouteChildren = {
   SistemaDisenoRoute: SistemaDisenoRoute,
   SobreRoute: SobreRoute,
   AlumnoLeccionRoute: AlumnoLeccionRoute,
+  ApiRecordatoriosRoute: ApiRecordatoriosRoute,
   CompraExitoRoute: CompraExitoRoute,
   CursosSlugRoute: CursosSlugRoute,
   AlumnoIndexRoute: AlumnoIndexRoute,
