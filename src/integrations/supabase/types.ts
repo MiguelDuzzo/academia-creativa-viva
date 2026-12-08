@@ -48,19 +48,25 @@ export type Database = {
         Row: {
           course_id: string
           id: string
+          last_accessed_at: string | null
           purchased_at: string
+          stripe_session_id: string | null
           user_id: string
         }
         Insert: {
           course_id: string
           id?: string
+          last_accessed_at?: string | null
           purchased_at?: string
+          stripe_session_id?: string | null
           user_id: string
         }
         Update: {
           course_id?: string
           id?: string
+          last_accessed_at?: string | null
           purchased_at?: string
+          stripe_session_id?: string | null
           user_id?: string
         }
         Relationships: [
@@ -181,6 +187,7 @@ export type Database = {
           full_name: string
           id: string
           role: string
+          welcome_sent_at: string | null
         }
         Insert: {
           created_at?: string
@@ -188,6 +195,7 @@ export type Database = {
           full_name?: string
           id: string
           role?: string
+          welcome_sent_at?: string | null
         }
         Update: {
           created_at?: string
@@ -195,6 +203,7 @@ export type Database = {
           full_name?: string
           id?: string
           role?: string
+          welcome_sent_at?: string | null
         }
         Relationships: []
       }
