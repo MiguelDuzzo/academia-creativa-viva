@@ -125,6 +125,7 @@ Siempre con merge commit, sin force push, rebase ni amend de commits subidos.
 - `docs/tarea-5-decisiones.md`: decisiones del sistema de diseño y de los estados.
 - `docs/tarea-6-mejoras.md`: las tres mejoras hechas con Claude Code.
 - `docs/tarea-6-entrega.md`: texto de entrega de la tarea 6.
+- `docs/tarea-6-guion-video.md`: guion del vídeo de presentación de la tarea 6.
 
 ## Lovable
 
