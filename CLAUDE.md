@@ -11,6 +11,14 @@ Lee también `AGENTS.md` (arquitectura de autenticación, acceso a lecciones y s
 - No reescribir historia publicada (sin force push, rebase ni amend de commits subidos).
 - Los 805 errores de lint previos no se corrigen en esta tarea; no se añade ninguno nuevo.
 
+## Tarea 6 (entorno, Stripe y Resend)
+
+- Ningún cambio va directo a `main`: rama de trabajo → PR a `staging` → probar en la URL de staging → PR `staging` → `main`. Siempre con merge commit.
+- Lovable ya no se usa para editar el proyecto.
+- Se permite añadir la matrícula pagada (Stripe) y los emails (Resend). Las escrituras en Supabase las hace el servidor con `supabaseAdmin`; no se cambian las políticas RLS ni las comprobaciones de acceso existentes (`src/lib/lesson-access.ts`, `AuthGuard`).
+- Los cambios de esquema van en `supabase/migrations/` y se ejecutan a mano en el SQL Editor de Supabase.
+- Variables de entorno: ver `.env.example`. Las claves nunca van en el código.
+
 ## Sistema de diseño
 
 Referencia visual en la ruta `/sistema-diseno` (`src/routes/sistema-diseno.tsx`, sin enlace en el menú y con `noindex`). Decisiones explicadas en `docs/tarea-5-decisiones.md`.

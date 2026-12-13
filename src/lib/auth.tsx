@@ -12,6 +12,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import type { Tables } from "@/integrations/supabase/types";
 import { PerfilNoDisponibleError } from "@/lib/auth-helpers";
+import { enviarBienvenida } from "@/lib/alumno.functions";
 
 export type Perfil = Pick<Tables<"profiles">, "id" | "full_name" | "email" | "role">;
 
@@ -143,6 +144,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
     void cargarPerfil(userId).catch(() => undefined);
   }, [userId, cargarPerfil]);
+
+  // Bienvenida: una petición por usuario y carga de página. El servidor decide si ya se
+  // envió (welcome_sent_at), así que llega en el primer acceso tras registrarse aunque
+  // la cuenta se confirme por email. Si falla, no afecta a la sesión.
+  const tokenSesion = session?.access_token;
+  const bienvenidaPedida = useRef<string | null>(null);
+  useEffect(() => {
+    if (!userId || !tokenSesion || bienvenidaPedida.current === userId) return;
+    bienvenidaPedida.current = userId;
+    void enviarBienvenida({ headers: { Authorization: `Bearer ${tokenSesion}` } }).catch(
+      () => undefined,
+    );
+  }, [userId, tokenSesion]);
 
   const refrescarPerfil = useCallback(() => {
     if (!userId) {

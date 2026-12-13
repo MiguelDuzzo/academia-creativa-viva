@@ -14,6 +14,7 @@ import {
 } from "@/components/sistema";
 import { cursos, getLecciones } from "@/data/mock";
 import { progresoDe, useCompletadas, useMatriculasDemo } from "@/lib/demo-store";
+import { useCursosComprados } from "@/lib/matriculas";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/lib/auth";
 import { mensajeErrorAuth } from "@/lib/auth-helpers";
@@ -87,6 +88,7 @@ function Alumno() {
     : cargando || (user && cargandoPerfil) ? "Cargando perfil…" : user ? "Perfil no disponible" : "Invitado";
   const iniciales = nombre.split(/\s+/).slice(0, 2).map((parte) => parte.charAt(0)).join("").toLocaleUpperCase("es-ES");
   const matriculas = useMatriculasDemo();
+  const comprados = useCursosComprados(user?.id);
   const [vista, setVista] = useState<Vista>("aprendizaje");
   const [saliendo, setSaliendo] = useState(false);
   const navigate = useNavigate();
@@ -98,7 +100,7 @@ function Alumno() {
   const misCursos = forzarVacio
     ? []
     : cursos
-        .filter((curso) => matriculas.includes(curso.id))
+        .filter((curso) => matriculas.includes(curso.id) || comprados.includes(curso.slug))
         .map((curso) => ({ curso, progreso: progresoDe(completadas, curso) }));
   const sinCursos = misCursos.length === 0;
   const destacado = misCursos.find((c) => c.progreso < 100) ?? misCursos[0];

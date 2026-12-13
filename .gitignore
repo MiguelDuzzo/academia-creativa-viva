@@ -19,6 +19,7 @@ dist-ssr
 # Variables de entorno: nunca en el repositorio
 .env
 .env.*
+!.env.example
 
 # Salida local del preset de Vercel (Nitro)
 .vercel/
