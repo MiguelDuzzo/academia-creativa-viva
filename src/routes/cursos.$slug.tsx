@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { useAuth } from "@/lib/auth";
 import { crearCheckout } from "@/lib/pagos.functions";
+import { useCursosComprados } from "@/lib/matriculas";
 import {
   BarChart3,
   Check,
@@ -182,8 +183,12 @@ function Detalle() {
   const relacionados = getRelacionados(curso.slug);
 
   const { pago } = Route.useSearch();
-  const { session } = useAuth();
+  const { session, perfil } = useAuth();
   const [redirigiendo, setRedirigiendo] = useState(false);
+  // Quien ya tiene el curso (o administra la academia, que ve todos) no debe ver «Comprar».
+  // Solo cambia el botón: el acceso a las lecciones lo sigue decidiendo `comprobarAccesoLeccion`.
+  const comprados = useCursosComprados(session?.user.id);
+  const tieneCurso = perfil?.role === "admin" || comprados.includes(curso.slug);
 
   const abrirCompra = () => {
     // Sin sesión, primero se inicia sesión; el login conserva el curso de origen.
@@ -205,7 +210,7 @@ function Detalle() {
       if (r.tipo === "ya-matriculado") {
         setOpen(false);
         setRedirigiendo(false);
-        toast.success("Ya tienes este curso", { description: curso.titulo });
+        toast.success("Ya tienes acceso a este curso", { description: curso.titulo });
         await navigate({ to: "/alumno/leccion", search: { curso: r.slug } });
         return;
       }
@@ -410,9 +415,17 @@ function Detalle() {
               <p className="font-display text-44 font-normal">{formatEuro(curso.precio)}</p>
               <p className="texto-pequeno text-texto-suave">Pago único · IVA incluido</p>
             </div>
-            <Boton tamano="lg" className="w-full" onClick={abrirCompra}>
-              Comprar curso
-            </Boton>
+            {tieneCurso ? (
+              <Boton asChild tamano="lg" className="w-full">
+                <Link to="/alumno/leccion" search={{ curso: curso.slug }}>
+                  Ir al curso
+                </Link>
+              </Boton>
+            ) : (
+              <Boton tamano="lg" className="w-full" onClick={abrirCompra}>
+                Comprar curso
+              </Boton>
+            )}
             <ul className="texto-pequeno space-y-3 border-t border-borde-suave pt-6">
               <li className="flex items-center gap-3">
                 <InfinityIcon className="h-4 w-4 text-coral-500" aria-hidden="true" /> Acceso
@@ -445,7 +458,7 @@ function Detalle() {
       <BarraCompra
         ref={barraRef}
         precio={formatEuro(curso.precio)}
-        visible={barraVisible}
+        visible={barraVisible && !tieneCurso}
         onComprar={abrirCompra}
       />
 
