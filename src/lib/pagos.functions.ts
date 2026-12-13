@@ -27,6 +27,15 @@ export const crearCheckout = createServerFn({ method: "POST" })
       throw new Error("Este curso no está disponible para la compra.");
     }
 
+    // La administración ya ve todos los cursos: nunca se le crea un pago.
+    const { data: perfil, error: errorPerfil } = await supabaseAdmin
+      .from("profiles")
+      .select("role")
+      .eq("id", context.userId)
+      .maybeSingle();
+    if (errorPerfil) throw new Error("No se ha podido comprobar tu cuenta.");
+    if (perfil?.role === "admin") return { tipo: "ya-matriculado", slug: curso.slug };
+
     const { data: matricula } = await supabaseAdmin
       .from("enrollments")
       .select("id")
