@@ -10,11 +10,11 @@ Duración objetivo: **6 a 7 minutos**. Cuatro bloques, uno por cada parte del en
 2. **GitHub · pull requests cerrados:** https://github.com/MiguelDuzzo/academia-creativa-viva/pulls?q=is%3Apr+is%3Aclosed
 3. **Vercel · el proyecto:** la página principal (Overview), con el despliegue de producción.
 4. **Staging:** https://academia-creativa-viva-staging.vercel.app, con la sesión de Vercel ya iniciada para que no salga el login de Vercel.
-5. **Producción, en una ventana normal:** https://academia-creativa-viva.vercel.app/cursos/packaging-creativo, con la sesión iniciada con la **cuenta de alumno** (miguel.ferrer.ruiz.5@gmail.com). Inicia sesión antes de grabar para que no se vea cómo escribes la contraseña.
+5. **Producción, en una ventana normal:** https://academia-creativa-viva.vercel.app/cursos/packaging-creativo, con la sesión iniciada con la **cuenta de alumno**. Inicia sesión antes de grabar para que no se vea cómo escribes la contraseña.
 6. **Stripe en modo test · Pagos** (Transacciones).
 7. **Stripe · el webhook de producción** («Academia Creativa · producción»).
 8. **Supabase · Table Editor → `enrollments`.**
-9. **Bandeja de entrada de miguel@duzzo.es,** con los tres emails localizados: bienvenida, «Ya tienes acceso a…» y el recordatorio.
+9. **Bandeja de entrada del correo de tu cuenta de Resend,** con los tres emails localizados: bienvenida, «Ya tienes acceso a…» y el recordatorio.
 10. **GitHub · documento de mejoras:** https://github.com/MiguelDuzzo/academia-creativa-viva/blob/main/docs/tarea-6-mejoras.md
 
 ### Datos para la compra en directo
