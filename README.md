@@ -121,6 +121,8 @@ Siempre con merge commit, sin force push, rebase ni amend de commits subidos.
 
 ## Documentación
 
+**Empieza por el [índice de la documentación](docs/tarea-7-indice.md)**: guía para Laura y Sara, documentación técnica y entrega a la clienta.
+
 - `CLAUDE.md` y `AGENTS.md`: reglas para trabajar en el proyecto (autenticación, acceso a lecciones, sistema de diseño).
 - `docs/tarea-5-decisiones.md`: decisiones del sistema de diseño y de los estados.
 - `docs/tarea-6-mejoras.md`: las tres mejoras hechas con Claude Code.
